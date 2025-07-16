@@ -1,0 +1,128 @@
+
+"use client";
+
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { Button } from "@/components/ui/button";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { useCart } from "@/hooks/use-cart";
+import { useRouter } from "next/navigation";
+import { useToast } from "@/hooks/use-toast";
+import Image from "next/image";
+import Link from "next/link";
+import { Separator } from "@/components/ui/separator";
+
+const formSchema = z.object({
+  name: z.string().min(2, "Nama minimal 2 karakter."),
+  address: z.string().min(10, "Alamat minimal 10 karakter."),
+  phone: z.string().min(10, "Nomor telepon tidak valid.").max(15),
+  cardNumber: z.string().length(16, "Nomor kartu harus 16 digit."),
+  expiryDate: z.string().regex(/^(0[1-9]|1[0-2])\/\d{2}$/, "Format MM/YY tidak valid."),
+  cvc: z.string().length(3, "CVC harus 3 digit."),
+});
+
+export default function CheckoutPage() {
+  const { cartItems, cartTotal, clearCart } = useCart();
+  const router = useRouter();
+  const { toast } = useToast();
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      name: "",
+      address: "",
+      phone: "",
+      cardNumber: "",
+      expiryDate: "",
+      cvc: "",
+    },
+  });
+
+  function onSubmit(values: z.infer<typeof formSchema>) {
+    console.log(values);
+    toast({
+      title: "Pembayaran Berhasil!",
+      description: "Pesanan Anda sedang diproses. Terima kasih!",
+    });
+    clearCart();
+    router.push("/orders");
+  }
+
+  if (cartItems.length === 0) {
+    router.push('/');
+    return null;
+  }
+
+  return (
+    <div className="container mx-auto px-4 py-12">
+      <h1 className="text-4xl font-headline font-bold mb-8 text-center">Checkout</h1>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+          <div className="lg:col-span-2 space-y-8">
+            <Card>
+              <CardHeader><CardTitle className="font-headline">Informasi Pengiriman</CardTitle></CardHeader>
+              <CardContent className="space-y-4">
+                <FormField control={form.control} name="name" render={({ field }) => (
+                  <FormItem><FormLabel>Nama Lengkap</FormLabel><FormControl><Input placeholder="John Doe" {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+                <FormField control={form.control} name="address" render={({ field }) => (
+                  <FormItem><FormLabel>Alamat Lengkap</FormLabel><FormControl><Input placeholder="Jl. Kenangan No. 123" {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+                <FormField control={form.control} name="phone" render={({ field }) => (
+                  <FormItem><FormLabel>Nomor Telepon</FormLabel><FormControl><Input placeholder="081234567890" {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader><CardTitle className="font-headline">Detail Pembayaran</CardTitle></CardHeader>
+              <CardContent className="space-y-4">
+                <FormField control={form.control} name="cardNumber" render={({ field }) => (
+                  <FormItem><FormLabel>Nomor Kartu</FormLabel><FormControl><Input placeholder="•••• •••• •••• ••••" {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField control={form.control} name="expiryDate" render={({ field }) => (
+                    <FormItem><FormLabel>Tanggal Kadaluarsa</FormLabel><FormControl><Input placeholder="MM/YY" {...field} /></FormControl><FormMessage /></FormItem>
+                  )} />
+                  <FormField control={form.control} name="cvc" render={({ field }) => (
+                    <FormItem><FormLabel>CVC</FormLabel><FormControl><Input placeholder="123" {...field} /></FormControl><FormMessage /></FormItem>
+                  )} />
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+          
+          <div className="lg:col-span-1">
+            <Card className="sticky top-28">
+              <CardHeader><CardTitle className="font-headline">Ringkasan Pesanan</CardTitle></CardHeader>
+              <CardContent className="space-y-4">
+                {cartItems.map(item => (
+                  <div key={item.id} className="flex items-center justify-between">
+                    <div className="flex items-center gap-4">
+                      <Image src={item.image} alt={item.name} width={48} height={48} className="rounded-md"/>
+                      <div>
+                        <p className="font-semibold">{item.name}</p>
+                        <p className="text-sm text-muted-foreground">Qty: {item.quantity}</p>
+                      </div>
+                    </div>
+                    <p>Rp{(item.price * item.quantity).toLocaleString('id-ID')}</p>
+                  </div>
+                ))}
+                <Separator />
+                <div className="flex justify-between font-bold text-xl">
+                  <span>Total</span>
+                  <span>Rp{cartTotal.toLocaleString('id-ID')}</span>
+                </div>
+              </CardContent>
+              <CardFooter>
+                 <Button type="submit" className="w-full" size="lg">Bayar Sekarang</Button>
+              </CardFooter>
+            </Card>
+          </div>
+        </form>
+      </Form>
+    </div>
+  );
+}
