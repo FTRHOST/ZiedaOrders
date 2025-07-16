@@ -10,19 +10,22 @@ import { cn } from "@/lib/utils";
 export function CartShortcut() {
   const { cartCount, cartTotal } = useCart();
 
+  if (cartCount === 0) {
+    return null;
+  }
+
   return (
     <div
       className={cn(
-        "fixed bottom-20 md:bottom-5 inset-x-0 z-50 transition-transform duration-500",
-        cartCount > 0 ? "translate-y-0" : "translate-y-[200%]",
-        "pointer-events-none" // Parent container is non-interactive
+        "fixed bottom-20 md:bottom-5 inset-x-0 z-50",
+        "pointer-events-none" 
       )}
     >
       <div className="container mx-auto px-4 flex justify-center">
         <div
-          className="w-full max-w-md bg-card p-3 rounded-lg shadow-2xl flex items-center justify-between gap-4 pointer-events-auto" // Child is interactive
+          className="w-full max-w-md bg-card p-3 rounded-lg shadow-2xl flex items-center justify-between gap-4 pointer-events-auto"
           data-aos="fade-up"
-          data-aos-anchor-placement="center-bottom"
+          data-aos-anchor-placement="bottom-bottom"
         >
           <div className="flex items-center gap-3">
             <div className="bg-primary text-primary-foreground h-10 w-10 flex items-center justify-center rounded-full flex-shrink-0">
