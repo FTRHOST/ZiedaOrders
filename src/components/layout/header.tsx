@@ -55,17 +55,17 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-4">
-            <Button variant="ghost" size="icon" asChild>
-              <Link href="/cart">
+            <Link href="/cart" className="relative">
+              <Button variant="ghost" size="icon">
                 <ShoppingCart className="h-6 w-6" />
-                {cartCount > 0 && (
-                  <Badge className="absolute -top-2 -right-2 h-6 w-6 justify-center rounded-full p-0">
-                    {cartCount}
-                  </Badge>
-                )}
                 <span className="sr-only">Keranjang Belanja</span>
-              </Link>
-            </Button>
+              </Button>
+              {cartCount > 0 && (
+                <Badge className="absolute -top-1 -right-1 h-5 w-5 justify-center rounded-full p-0">
+                  {cartCount}
+                </Badge>
+              )}
+            </Link>
             {user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
