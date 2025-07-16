@@ -10,7 +10,7 @@ import {
 import type { Product } from "@/context/cart-provider";
 import { useCart } from "@/hooks/use-cart";
 import { useToast } from "@/hooks/use-toast";
-import { Plus } from "lucide-react";
+import { Plus, Minus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 interface ProductCardProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -18,7 +18,7 @@ interface ProductCardProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 export function ProductCard({ product, ...props }: ProductCardProps) {
-  const { addToCart, cartItems } = useCart();
+  const { addToCart, updateQuantity, cartItems } = useCart();
   const { toast } = useToast();
 
   const itemInCart = cartItems.find(item => item.id === product.id);
@@ -26,10 +26,18 @@ export function ProductCard({ product, ...props }: ProductCardProps) {
 
   const handleAddToCart = () => {
     addToCart(product);
-    toast({
-      title: "Sukses!",
-      description: `${product.name} telah ditambahkan ke keranjang.`,
-    });
+    if (!itemInCart) {
+      toast({
+        title: "Sukses!",
+        description: `${product.name} telah ditambahkan ke keranjang.`,
+      });
+    }
+  };
+
+  const handleDecreaseFromCart = () => {
+    if (itemInCart) {
+        updateQuantity(product.id, itemInCart.quantity - 1);
+    }
   };
 
   return (
@@ -41,14 +49,6 @@ export function ProductCard({ product, ...props }: ProductCardProps) {
             fill
             className="object-cover rounded-lg"
           />
-          {quantityInCart > 0 && (
-            <Badge 
-              variant="default" 
-              className="absolute -top-2 -right-2 h-6 w-6 flex items-center justify-center rounded-full"
-            >
-              {quantityInCart}
-            </Badge>
-          )}
       </div>
       <CardContent className="flex-grow p-0">
         <h3 className="font-bold text-base text-foreground mb-1">{product.name}</h3>
@@ -57,9 +57,23 @@ export function ProductCard({ product, ...props }: ProductCardProps) {
           Rp{product.price.toLocaleString('id-ID')}
         </p>
       </CardContent>
-      <Button onClick={handleAddToCart} size="icon" className="rounded-full h-10 w-10 flex-shrink-0">
-        <Plus className="h-5 w-5"/>
-      </Button>
+      <div className="flex items-center gap-2 flex-shrink-0">
+        {quantityInCart > 0 ? (
+            <>
+                <Button onClick={handleDecreaseFromCart} size="icon" variant="outline" className="rounded-full h-10 w-10">
+                    <Minus className="h-4 w-4"/>
+                </Button>
+                <span className="font-bold w-4 text-center">{quantityInCart}</span>
+                <Button onClick={handleAddToCart} size="icon" className="rounded-full h-10 w-10">
+                    <Plus className="h-5 w-5"/>
+                </Button>
+            </>
+        ) : (
+            <Button onClick={handleAddToCart} size="icon" className="rounded-full h-10 w-10">
+                <Plus className="h-5 w-5"/>
+            </Button>
+        )}
+      </div>
     </Card>
   );
 }
