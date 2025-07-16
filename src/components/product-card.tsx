@@ -6,13 +6,11 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import type { Product } from "@/context/cart-provider";
 import { useCart } from "@/hooks/use-cart";
 import { useToast } from "@/hooks/use-toast";
+import { Plus } from "lucide-react";
 
 interface ProductCardProps extends React.HTMLAttributes<HTMLDivElement> {
   product: Product;
@@ -31,27 +29,25 @@ export function ProductCard({ product, ...props }: ProductCardProps) {
   };
 
   return (
-    <Card className="flex flex-col overflow-hidden rounded-lg shadow-lg transition-transform hover:scale-105" {...props}>
-      <CardHeader className="p-0">
-        <div className="aspect-video relative">
+    <Card className="flex items-center p-4 gap-4 rounded-xl shadow-sm hover:bg-muted transition-colors" {...props}>
+      <div className="relative w-20 h-20 flex-shrink-0">
           <Image
             src={product.image}
             alt={product.name}
             fill
-            className="object-cover"
+            className="object-cover rounded-lg"
           />
-        </div>
-      </CardHeader>
-      <CardContent className="p-4 flex-grow">
-        <CardTitle className="font-headline text-xl mb-2">{product.name}</CardTitle>
-        <p className="text-muted-foreground text-sm">{product.description}</p>
-      </CardContent>
-      <CardFooter className="p-4 flex items-center justify-between">
-        <p className="text-xl font-bold text-primary">
+      </div>
+      <CardContent className="flex-grow p-0">
+        <h3 className="font-bold text-base text-foreground mb-1">{product.name}</h3>
+        <p className="text-sm text-muted-foreground">{product.category}</p>
+        <p className="text-base font-bold text-primary mt-2">
           Rp{product.price.toLocaleString('id-ID')}
         </p>
-        <Button onClick={handleAddToCart}>Tambah</Button>
-      </CardFooter>
+      </CardContent>
+      <Button onClick={handleAddToCart} size="icon" className="rounded-full h-10 w-10 flex-shrink-0">
+        <Plus className="h-5 w-5"/>
+      </Button>
     </Card>
   );
 }
