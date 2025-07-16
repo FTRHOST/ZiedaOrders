@@ -9,9 +9,11 @@ import {
 import type { Product } from "@/context/cart-provider";
 import { useCart } from "@/hooks/use-cart";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Minus } from "lucide-react";
+import { Plus, Minus, Heart } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { ImageWithSkeleton } from "./image-with-skeleton";
+import { useFavorites } from "@/hooks/use-favorite";
+import { cn } from "@/lib/utils";
 
 interface ProductCardProps extends React.HTMLAttributes<HTMLDivElement> {
   product: Product;
@@ -19,10 +21,12 @@ interface ProductCardProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export function ProductCard({ product, ...props }: ProductCardProps) {
   const { addToCart, updateQuantity, cartItems } = useCart();
+  const { favorites, toggleFavorite } = useFavorites();
   const { toast } = useToast();
 
   const itemInCart = cartItems.find(item => item.id === product.id);
   const quantityInCart = itemInCart ? itemInCart.quantity : 0;
+  const isFavorite = favorites.includes(product.id);
 
   const handleAddToCart = () => {
     addToCart(product);
@@ -49,6 +53,15 @@ export function ProductCard({ product, ...props }: ProductCardProps) {
     }
   };
 
+  const handleToggleFavorite = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    toggleFavorite(product.id);
+    toast({
+      title: isFavorite ? "Dihapus dari Favorit" : "Ditambahkan ke Favorit",
+      description: `${product.name} telah ${isFavorite ? 'dihapus dari' : 'ditambahkan ke'} favorit Anda.`,
+    });
+  };
 
   return (
     <Card className="flex items-center p-4 gap-4 rounded-xl shadow-sm hover:bg-muted transition-colors" {...props}>
@@ -60,8 +73,16 @@ export function ProductCard({ product, ...props }: ProductCardProps) {
           />
       </div>
       <CardContent className="flex-grow p-0">
-        <h3 className="font-bold text-base text-foreground mb-1">{product.name}</h3>
-        <p className="text-sm text-muted-foreground">{product.category}</p>
+        <div className="flex justify-between items-start">
+            <div>
+              <h3 className="font-bold text-base text-foreground mb-1">{product.name}</h3>
+              <p className="text-sm text-muted-foreground">{product.category}</p>
+            </div>
+            <Button variant="ghost" size="icon" className="h-8 w-8 flex-shrink-0" onClick={handleToggleFavorite}>
+                <Heart className={cn("h-5 w-5", isFavorite ? "text-red-500 fill-red-500" : "text-muted-foreground")}/>
+            </Button>
+        </div>
+
         <p className="text-base font-bold text-primary mt-2">
           Rp{product.price.toLocaleString('id-ID')}
         </p>

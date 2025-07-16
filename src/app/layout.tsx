@@ -13,6 +13,7 @@ import { useEffect } from 'react';
 import AOS from 'aos';
 import 'aos/dist/aos.css';
 import { CartShortcut } from '@/components/layout/cart-shortcut';
+import { FavoriteProvider } from '@/context/favorite-provider';
 
 
 export default function RootLayout({
@@ -37,13 +38,15 @@ export default function RootLayout({
       <body className={cn('min-h-screen bg-background font-body antialiased')}>
         <AuthProvider>
           <CartProvider>
-            <div className="relative flex min-h-screen flex-col">
-              <Header />
-              <main className="flex-1 pb-24 md:pb-0">{children}</main>
-              <Footer />
-            </div>
-            <CartShortcut />
-            <Toaster />
+            <FavoriteProvider>
+              <div className="relative flex min-h-screen flex-col">
+                <Header />
+                <main className="flex-1 pb-24 md:pb-0">{children}</main>
+                <Footer />
+              </div>
+              <CartShortcut />
+              <Toaster />
+            </FavoriteProvider>
           </CartProvider>
         </AuthProvider>
       </body>
