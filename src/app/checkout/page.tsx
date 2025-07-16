@@ -101,7 +101,9 @@ export default function CheckoutPage() {
                 {cartItems.map(item => (
                   <div key={item.id} className="flex items-center justify-between">
                     <div className="flex items-center gap-4">
-                      <ImageWithSkeleton src={item.image} alt={item.name} width={48} height={48} className="rounded-md"/>
+                      <div className="w-12 h-12 relative">
+                        <ImageWithSkeleton src={item.image} alt={item.name} className="rounded-md"/>
+                      </div>
                       <div>
                         <p className="font-semibold">{item.name}</p>
                         <p className="text-sm text-muted-foreground">Qty: {item.quantity}</p>

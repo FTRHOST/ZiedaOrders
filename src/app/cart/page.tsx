@@ -55,7 +55,9 @@ export default function CartPage() {
                   {cartItems.map((item) => (
                     <TableRow key={item.id}>
                       <TableCell className="hidden md:table-cell">
-                        <ImageWithSkeleton src={item.image} alt={item.name} width={64} height={64} className="rounded-md object-cover" />
+                        <div className="w-16 h-16 relative">
+                          <ImageWithSkeleton src={item.image} alt={item.name} className="rounded-md" />
+                        </div>
                       </TableCell>
                       <TableCell className="font-medium">{item.name}</TableCell>
                       <TableCell>

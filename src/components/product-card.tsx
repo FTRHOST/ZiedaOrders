@@ -56,8 +56,7 @@ export function ProductCard({ product, ...props }: ProductCardProps) {
           <ImageWithSkeleton
             src={product.image}
             alt={product.name}
-            fill
-            className="object-cover rounded-lg"
+            className="rounded-lg"
           />
       </div>
       <CardContent className="flex-grow p-0">
