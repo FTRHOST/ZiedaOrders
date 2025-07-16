@@ -9,14 +9,14 @@ import { useAuth } from '@/hooks/use-auth';
 import { ImageWithSkeleton } from '@/components/image-with-skeleton';
 
 const features = [
-  { name: 'Produk', icon: Sandwich, color: 'text-orange-500', href: '/products' },
-  { name: 'Paket', icon: Cake, color: 'text-amber-500', href: '#' },
-  { name: 'Paket Hampers', icon: Gift, color: 'text-blue-500', href: '#' },
-  { name: 'Toko Terdekat', icon: MapPin, color: 'text-green-500', href: '#' },
-  { name: 'Promo', icon: Tag, color: 'text-gray-700', href: '#' },
-  { name: 'Reservasi', icon: CalendarCheck, color: 'text-purple-500', href: '#' },
-  { name: 'Testimoni', icon: Star, color: 'text-gray-800', href: '#' },
-  { name: 'Kontak Kami', icon: Mail, color: 'text-orange-400', href: '#' },
+  { name: 'Produk', icon: Sandwich, color: 'text-primary', href: '/products' },
+  { name: 'Paket', icon: Cake, color: 'text-primary', href: '#' },
+  { name: 'Paket Hampers', icon: Gift, color: 'text-primary', href: '#' },
+  { name: 'Toko Terdekat', icon: MapPin, color: 'text-primary', href: '#' },
+  { name: 'Promo', icon: Tag, color: 'text-primary', href: '#' },
+  { name: 'Reservasi', icon: CalendarCheck, color: 'text-primary', href: '#' },
+  { name: 'Testimoni', icon: Star, color: 'text-primary', href: '#' },
+  { name: 'Kontak Kami', icon: Mail, color: 'text-primary', href: '#' },
 ];
 
 export default function Home() {
