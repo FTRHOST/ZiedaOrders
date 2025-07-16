@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import { CakeSlice, ShoppingCart, Home, History, Compass, LogOut, LogIn } from "lucide-react";
+import { CakeSlice, ShoppingCart, Home, History, Compass, LogOut, LogIn, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useCart } from "@/hooks/use-cart";
@@ -84,6 +84,13 @@ export function Header() {
                     </div>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link href="/profile">
+                        <User className="mr-2 h-4 w-4" />
+                        <span>Profil</span>
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={signOut}>
                     <LogOut className="mr-2 h-4 w-4" />
                     <span>Keluar</span>
@@ -136,3 +143,4 @@ export function Header() {
     </>
   );
 }
+

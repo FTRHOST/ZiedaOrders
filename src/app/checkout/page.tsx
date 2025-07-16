@@ -16,7 +16,8 @@ import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
 import { useAuth } from "@/hooks/use-auth";
 import { db } from "@/lib/firebase";
-import { doc, setDoc, serverTimestamp, collection, addDoc } from "firebase/firestore";
+import { doc, setDoc, serverTimestamp, collection, addDoc, getDoc } from "firebase/firestore";
+import { useEffect } from "react";
 
 const formSchema = z.object({
   name: z.string().min(2, "Nama minimal 2 karakter."),
@@ -45,6 +46,25 @@ export default function CheckoutPage() {
     },
   });
 
+  useEffect(() => {
+    async function fetchUserData() {
+      if (user) {
+        const userDocRef = doc(db, 'users', user.uid);
+        const userDoc = await getDoc(userDocRef);
+        if (userDoc.exists()) {
+          const userData = userDoc.data();
+          form.setValue('name', user.displayName || userData.name || '');
+          form.setValue('address', userData.address || '');
+          form.setValue('phone', userData.phone || '');
+        } else {
+           form.setValue('name', user.displayName || '');
+        }
+      }
+    }
+    fetchUserData();
+  }, [user, form]);
+
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!user) {
       toast({
@@ -64,8 +84,20 @@ export default function CheckoutPage() {
         status: 'Diproses',
         total: cartTotal,
         items: cartItems.map(item => ({ name: item.name, quantity: item.quantity, price: item.price })),
-        shippingInfo: values,
+        shippingInfo: {
+          name: values.name,
+          address: values.address,
+          phone: values.phone
+        },
       });
+
+      // Simpan/update info pengguna jika berbeda
+      const userDocRef = doc(db, 'users', user.uid);
+      await setDoc(userDocRef, {
+        name: values.name,
+        address: values.address,
+        phone: values.phone,
+      }, { merge: true });
 
       toast({
         title: "Pembayaran Berhasil!",
