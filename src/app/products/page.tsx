@@ -38,12 +38,12 @@ export default function ProductsPage() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <header className="mb-8">
+      <header className="mb-8" data-aos="fade-down">
         <h1 className="text-3xl font-bold text-foreground">Ayo Cari Roti Favoritmu!</h1>
         <p className="text-muted-foreground mt-1">Temukan kelezatan di setiap gigitan.</p>
       </header>
 
-      <div className="flex gap-4 mb-6">
+      <div className="flex gap-4 mb-6" data-aos="fade-up">
         <div className="relative flex-grow">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
           <Input 
@@ -58,7 +58,7 @@ export default function ProductsPage() {
         </Button>
       </div>
       
-      <div className="mb-8">
+      <div className="mb-8" data-aos="fade-up" data-aos-delay="100">
         <h2 className="text-lg font-semibold mb-3">Kategori</h2>
         <div className="flex gap-3 overflow-x-auto pb-2">
           {categories.map(category => (
@@ -77,15 +77,21 @@ export default function ProductsPage() {
         </div>
       </div>
 
-      <div>
+      <div data-aos="fade-up" data-aos-delay="200">
         <h2 className="text-lg font-semibold mb-4">Produk Populer</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {filteredProducts.map(product => (
-            <ProductCard key={product.id} product={product} data-ai-hint="food bakery" />
+          {filteredProducts.map((product, index) => (
+            <ProductCard 
+              key={product.id} 
+              product={product} 
+              data-ai-hint="food bakery"
+              data-aos="fade-up"
+              data-aos-delay={index * 100}
+            />
           ))}
         </div>
         {filteredProducts.length === 0 && (
-          <p className="text-center text-muted-foreground mt-10">Oops! Produk tidak ditemukan.</p>
+          <p className="text-center text-muted-foreground mt-10" data-aos="fade-in">Oops! Produk tidak ditemukan.</p>
         )}
       </div>
     </div>

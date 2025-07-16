@@ -23,19 +23,23 @@ export default function Home() {
   
   return (
     <div className="container mx-auto px-4 py-8">
-      <header className="mb-8 text-center">
+      <header className="mb-8 text-center" data-aos="fade-down">
         <h1 className="text-3xl font-bold text-foreground">
           {user ? `Selamat Datang, ${user.displayName?.split(' ')[0] || 'Pelanggan'}!` : 'Selamat Datang di Zieda Orders!'}
         </h1>
         <p className="text-muted-foreground mt-2">Pesan roti dan kue favorit Anda dengan mudah.</p>
       </header>
 
-      <Card className="p-6">
+      <Card className="p-6" data-aos="fade-up">
         <CardContent className="p-0">
           <div className="grid grid-cols-4 gap-4 md:gap-8">
-            {features.map((feature) => (
+            {features.map((feature, index) => (
               <Link href={feature.href} key={feature.name}>
-                <div className="flex flex-col items-center justify-center gap-2 text-center group cursor-pointer">
+                <div 
+                  className="flex flex-col items-center justify-center gap-2 text-center group cursor-pointer"
+                  data-aos="fade-up"
+                  data-aos-delay={index * 100}
+                >
                   <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-md group-hover:shadow-lg transition-shadow">
                     <feature.icon className={`h-8 w-8 ${feature.color}`} />
                   </div>
@@ -47,10 +51,10 @@ export default function Home() {
         </CardContent>
       </Card>
 
-      <section className="mt-12">
+      <section className="mt-12" data-aos="fade-in" data-aos-delay="200">
         <h2 className="text-2xl font-bold text-center mb-6">Produk Terlaris</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-           <Card className="flex flex-col">
+           <Card className="flex flex-col" data-aos="fade-up" data-aos-delay="300">
               <div className="aspect-[4/3] bg-muted rounded-t-lg">
                 <img src="https://placehold.co/600x400.png" alt="Produk 1" className="object-cover w-full h-full rounded-t-lg" data-ai-hint="cake pastry" />
               </div>
@@ -59,7 +63,7 @@ export default function Home() {
                   <p className="text-sm text-muted-foreground">Kue klasik Jerman yang lezat.</p>
               </CardContent>
            </Card>
-           <Card className="flex flex-col">
+           <Card className="flex flex-col" data-aos="fade-up" data-aos-delay="400">
               <div className="aspect-[4/3] bg-muted rounded-t-lg">
                  <img src="https://placehold.co/600x400.png" alt="Produk 2" className="object-cover w-full h-full rounded-t-lg" data-ai-hint="sourdough bread" />
               </div>
@@ -68,7 +72,7 @@ export default function Home() {
                   <p className="text-sm text-muted-foreground">Roti sehat dengan rasa khas.</p>
               </CardContent>
            </Card>
-           <Card className="flex flex-col">
+           <Card className="flex flex-col" data-aos="fade-up" data-aos-delay="500">
               <div className="aspect-[4/3] bg-muted rounded-t-lg">
                  <img src="https://placehold.co/600x400.png" alt="Produk 3" className="object-cover w-full h-full rounded-t-lg" data-ai-hint="croissant pastry" />
               </div>
