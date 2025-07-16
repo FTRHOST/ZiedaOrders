@@ -6,6 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Sandwich, Cake, Gift, MapPin, Tag, CalendarCheck, Star, Mail } from 'lucide-react';
 import * as React from 'react';
 import { useAuth } from '@/hooks/use-auth';
+import { ImageWithSkeleton } from '@/components/image-with-skeleton';
 
 const features = [
   { name: 'Produk', icon: Sandwich, color: 'text-orange-500', href: '/products' },
@@ -56,7 +57,7 @@ export default function Home() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
            <Card className="flex flex-col" data-aos="fade-up" data-aos-delay="300">
               <div className="aspect-[4/3] bg-muted rounded-t-lg">
-                <img src="https://placehold.co/600x400.png" alt="Produk 1" className="object-cover w-full h-full rounded-t-lg" data-ai-hint="cake pastry" />
+                <ImageWithSkeleton src="https://placehold.co/600x400.png" alt="Produk 1" className="object-cover w-full h-full rounded-t-lg" data-ai-hint="cake pastry" />
               </div>
               <CardContent className="p-4">
                   <h3 className="font-bold">Black Forest Cake</h3>
@@ -65,7 +66,7 @@ export default function Home() {
            </Card>
            <Card className="flex flex-col" data-aos="fade-up" data-aos-delay="400">
               <div className="aspect-[4/3] bg-muted rounded-t-lg">
-                 <img src="https://placehold.co/600x400.png" alt="Produk 2" className="object-cover w-full h-full rounded-t-lg" data-ai-hint="sourdough bread" />
+                 <ImageWithSkeleton src="https://placehold.co/600x400.png" alt="Produk 2" className="object-cover w-full h-full rounded-t-lg" data-ai-hint="sourdough bread" />
               </div>
               <CardContent className="p-4">
                   <h3 className="font-bold">Sourdough Loaf</h3>
@@ -74,7 +75,7 @@ export default function Home() {
            </Card>
            <Card className="flex flex-col" data-aos="fade-up" data-aos-delay="500">
               <div className="aspect-[4/3] bg-muted rounded-t-lg">
-                 <img src="https://placehold.co/600x400.png" alt="Produk 3" className="object-cover w-full h-full rounded-t-lg" data-ai-hint="croissant pastry" />
+                 <ImageWithSkeleton src="https://placehold.co/600x400.png" alt="Produk 3" className="object-cover w-full h-full rounded-t-lg" data-ai-hint="croissant pastry" />
               </div>
               <CardContent className="p-4">
                   <h3 className="font-bold">Croissant Mentega</h3>

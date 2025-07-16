@@ -1,7 +1,6 @@
 
 "use client";
 
-import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -12,6 +11,7 @@ import { useCart } from "@/hooks/use-cart";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Minus } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { ImageWithSkeleton } from "./image-with-skeleton";
 
 interface ProductCardProps extends React.HTMLAttributes<HTMLDivElement> {
   product: Product;
@@ -53,7 +53,7 @@ export function ProductCard({ product, ...props }: ProductCardProps) {
   return (
     <Card className="flex items-center p-4 gap-4 rounded-xl shadow-sm hover:bg-muted transition-colors" {...props}>
       <div className="relative w-20 h-20 flex-shrink-0">
-          <Image
+          <ImageWithSkeleton
             src={product.image}
             alt={product.name}
             fill

@@ -9,6 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useCart } from "@/hooks/use-cart";
 import { Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { ImageWithSkeleton } from "@/components/image-with-skeleton";
 
 export default function CartPage() {
   const { cartItems, cartTotal, updateQuantity, removeFromCart } = useCart();
@@ -54,7 +55,7 @@ export default function CartPage() {
                   {cartItems.map((item) => (
                     <TableRow key={item.id}>
                       <TableCell className="hidden md:table-cell">
-                        <Image src={item.image} alt={item.name} width={64} height={64} className="rounded-md object-cover" />
+                        <ImageWithSkeleton src={item.image} alt={item.name} width={64} height={64} className="rounded-md object-cover" />
                       </TableCell>
                       <TableCell className="font-medium">{item.name}</TableCell>
                       <TableCell>

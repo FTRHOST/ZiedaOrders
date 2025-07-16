@@ -11,7 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/componen
 import { useCart } from "@/hooks/use-cart";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
-import Image from "next/image";
+import { ImageWithSkeleton } from "@/components/image-with-skeleton";
 import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
 
@@ -101,7 +101,7 @@ export default function CheckoutPage() {
                 {cartItems.map(item => (
                   <div key={item.id} className="flex items-center justify-between">
                     <div className="flex items-center gap-4">
-                      <Image src={item.image} alt={item.name} width={48} height={48} className="rounded-md"/>
+                      <ImageWithSkeleton src={item.image} alt={item.name} width={48} height={48} className="rounded-md"/>
                       <div>
                         <p className="font-semibold">{item.name}</p>
                         <p className="text-sm text-muted-foreground">Qty: {item.quantity}</p>
