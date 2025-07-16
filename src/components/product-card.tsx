@@ -11,14 +11,18 @@ import type { Product } from "@/context/cart-provider";
 import { useCart } from "@/hooks/use-cart";
 import { useToast } from "@/hooks/use-toast";
 import { Plus } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
 interface ProductCardProps extends React.HTMLAttributes<HTMLDivElement> {
   product: Product;
 }
 
 export function ProductCard({ product, ...props }: ProductCardProps) {
-  const { addToCart } = useCart();
+  const { addToCart, cartItems } = useCart();
   const { toast } = useToast();
+
+  const itemInCart = cartItems.find(item => item.id === product.id);
+  const quantityInCart = itemInCart ? itemInCart.quantity : 0;
 
   const handleAddToCart = () => {
     addToCart(product);
@@ -37,6 +41,14 @@ export function ProductCard({ product, ...props }: ProductCardProps) {
             fill
             className="object-cover rounded-lg"
           />
+          {quantityInCart > 0 && (
+            <Badge 
+              variant="default" 
+              className="absolute -top-2 -right-2 h-6 w-6 flex items-center justify-center rounded-full"
+            >
+              {quantityInCart}
+            </Badge>
+          )}
       </div>
       <CardContent className="flex-grow p-0">
         <h3 className="font-bold text-base text-foreground mb-1">{product.name}</h3>
