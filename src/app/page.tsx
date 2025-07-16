@@ -41,7 +41,7 @@ export default function Home() {
                   data-aos="fade-up"
                   data-aos-delay={index * 100}
                 >
-                  <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-md group-hover:shadow-lg transition-shadow">
+                  <div className="w-16 h-16 bg-card rounded-full flex items-center justify-center shadow-md group-hover:shadow-lg transition-shadow">
                     <feature.icon className={`h-8 w-8 ${feature.color}`} />
                   </div>
                   <p className="text-sm font-medium text-foreground">{feature.name}</p>
