@@ -54,18 +54,18 @@ export function Header() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-4">
-            <Link href="/cart" className="relative">
-              <Button variant="ghost" size="icon">
-                <ShoppingCart className="h-6 w-6" />
-                <span className="sr-only">Keranjang Belanja</span>
-              </Button>
-              {cartCount > 0 && (
-                <Badge className="absolute -top-1 -right-1 h-5 w-5 justify-center rounded-full p-0">
-                  {cartCount}
-                </Badge>
-              )}
-            </Link>
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="icon" className="relative" asChild>
+                <Link href="/cart">
+                    <ShoppingCart className="h-6 w-6" />
+                    <span className="sr-only">Keranjang Belanja</span>
+                    {cartCount > 0 && (
+                        <Badge className="absolute -top-1 -right-1 h-5 w-5 justify-center rounded-full p-0">
+                        {cartCount}
+                        </Badge>
+                    )}
+                </Link>
+            </Button>
             {user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -100,29 +100,29 @@ export function Header() {
       </header>
       
       {/* Mobile Bottom Nav */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-background/95 border-t border-border/40 p-2">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-card border-t border-border/40 p-2">
         <div className="grid h-full max-w-lg grid-cols-4 mx-auto">
             {navLinks.map((link) => (
               <Link key={link.href} href={link.href} className={cn(
                   "inline-flex flex-col items-center justify-center font-medium px-5 hover:bg-muted rounded-lg group",
-                   (pathname === link.href || (link.href === "/products" && pathname.startsWith("/products"))) ? "text-primary" : "text-muted-foreground"
+                   (pathname === link.href || (link.href === "/products" && pathname.startsWith("/products"))) ? "text-primary" : "text-foreground"
               )}>
                   <link.icon className={cn(
                       "w-6 h-6 mb-1",
                       "group-hover:text-primary transition-colors",
-                      (pathname === link.href || (link.href === "/products" && pathname.startsWith("/products"))) ? "text-primary" : "text-muted-foreground"
+                      (pathname === link.href || (link.href === "/products" && pathname.startsWith("/products"))) ? "text-primary" : "text-foreground"
                   )} />
                   <span className="text-xs">{link.label}</span>
               </Link>
             ))}
              <Link href="/cart" className={cn(
                   "inline-flex flex-col items-center justify-center font-medium px-5 hover:bg-muted rounded-lg group relative",
-                   pathname === "/cart" ? "text-primary" : "text-muted-foreground"
+                   pathname === "/cart" ? "text-primary" : "text-foreground"
               )}>
                   <ShoppingCart className={cn(
                       "w-6 h-6 mb-1",
                       "group-hover:text-primary transition-colors",
-                      pathname === "/cart" ? "text-primary" : "text-muted-foreground"
+                      pathname === "/cart" ? "text-primary" : "text-foreground"
                   )} />
                   <span className="text-xs">Keranjang</span>
                    {cartCount > 0 && (
