@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import { CakeSlice, ShoppingCart, Home, History } from "lucide-react";
+import { CakeSlice, ShoppingCart, Home, History, Compass } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useCart } from "@/hooks/use-cart";
@@ -14,7 +14,8 @@ export function Header() {
   const pathname = usePathname();
 
   const navLinks = [
-    { href: "/", label: "Katalog", icon: Home },
+    { href: "/", label: "Beranda", icon: Home },
+    { href: "/products", label: "Katalog", icon: Compass },
     { href: "/orders", label: "Pesanan", icon: History },
   ];
 
@@ -60,16 +61,16 @@ export function Header() {
       
       {/* Mobile Bottom Nav */}
       <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-background/95 border-t border-border/40 p-2">
-        <div className="grid h-full max-w-lg grid-cols-3 mx-auto">
+        <div className="grid h-full max-w-lg grid-cols-4 mx-auto">
             {navLinks.map((link) => (
               <Link key={link.href} href={link.href} className={cn(
                   "inline-flex flex-col items-center justify-center font-medium px-5 hover:bg-muted rounded-lg group",
-                   pathname === link.href ? "text-primary" : "text-muted-foreground"
+                   (pathname === link.href || (link.href === "/products" && pathname.startsWith("/products"))) ? "text-primary" : "text-muted-foreground"
               )}>
                   <link.icon className={cn(
                       "w-6 h-6 mb-1",
                       "group-hover:text-primary transition-colors",
-                      pathname === link.href ? "text-primary" : "text-muted-foreground"
+                      (pathname === link.href || (link.href === "/products" && pathname.startsWith("/products"))) ? "text-primary" : "text-muted-foreground"
                   )} />
                   <span className="text-xs">{link.label}</span>
               </Link>

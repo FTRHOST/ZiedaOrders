@@ -1,93 +1,79 @@
 
-"use client"
+"use client";
 
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { ProductCard } from "@/components/product-card";
-import type { Product } from "@/context/cart-provider";
-import { Search, SlidersHorizontal } from 'lucide-react';
-import { cn } from "@/lib/utils";
+import Link from 'next/link';
+import { Card, CardContent } from "@/components/ui/card";
+import { Sandwich, Cake, Gift, MapPin, Tag, CalendarCheck, Star, Mail } from 'lucide-react';
+import * as React from 'react';
 
-const allProducts: Product[] = [
-  { id: '1', name: 'Roti Tawar Gandum', price: 25000, image: 'https://placehold.co/600x400.png', description: 'Roti tawar gandum utuh yang sehat dan lezat.', category: 'Roti' },
-  { id: '2', name: 'Baguette Klasik', price: 20000, image: 'https://placehold.co/600x400.png', description: 'Baguette renyah dengan resep asli Perancis.', category: 'Roti' },
-  { id: '3', name: 'Roti Sobek Cokelat', price: 35000, image: 'https://placehold.co/600x400.png', description: 'Roti sobek lembut dengan isian cokelat melimpah.', category: 'Roti' },
-  { id: '4', name: 'Sourdough Loaf', price: 45000, image: 'https://placehold.co/600x400.png', description: 'Roti sourdough artisan dengan tekstur kenyal.', category: 'Roti' },
-  { id: '5', name: 'Black Forest Cake', price: 250000, image: 'https://placehold.co/600x400.png', description: 'Kue klasik dengan lapisan krim, cokelat, dan ceri.', category: 'Kue' },
-  { id: '6', name: 'Red Velvet Cake', price: 275000, image: 'https://placehold.co/600x400.png', description: 'Kue red velvet dengan frosting cream cheese yang lembut.', category: 'Kue' },
-  { id: '7', name: 'Cheesecake Lumer', price: 85000, image: 'https://placehold.co/600x400.png', description: 'Cheesecake panggang dengan topping blueberry.', category: 'Kue' },
-  { id: '8', name: 'Tiramisu', price: 95000, image: 'https://placehold.co/600x400.png', description: 'Dessert kopi khas Italia yang memanjakan lidah.', category: 'Kue' },
-  { id: '9', name: 'Croissant Mentega', price: 18000, image: 'https://placehold.co/600x400.png', description: 'Croissant renyah dan beraroma mentega asli.', category: 'Pastri' },
-  { id: '10', name: 'Pain au Chocolat', price: 22000, image: 'https://placehold.co/600x400.png', description: 'Pastri cokelat klasik yang disukai semua orang.', category: 'Pastri' },
-  { id: '11', name: 'Danish Kismis', price: 20000, image: 'https://placehold.co/600x400.png', description: 'Pastri danish manis dengan isian kismis.', category: 'Pastri' },
-  { id: '12', name: 'Éclair Cokelat', price: 25000, image: 'https://placehold.co/600x400.png', description: 'Éclair dengan isian vla cokelat dan lapisan ganache.', category: 'Pastri' },
+const features = [
+  { name: 'Produk', icon: Sandwich, color: 'text-orange-500', href: '/products' },
+  { name: 'Paket', icon: Cake, color: 'text-amber-500', href: '#' },
+  { name: 'Paket Hampers', icon: Gift, color: 'text-blue-500', href: '#' },
+  { name: 'Toko Terdekat', icon: MapPin, color: 'text-green-500', href: '#' },
+  { name: 'Promo', icon: Tag, color: 'text-gray-700', href: '#' },
+  { name: 'Reservasi', icon: CalendarCheck, color: 'text-purple-500', href: '#' },
+  { name: 'Testimoni', icon: Star, color: 'text-gray-800', href: '#' },
+  { name: 'Kontak Kami', icon: Mail, color: 'text-orange-400', href: '#' },
 ];
 
-const categories = ['Semua', 'Roti', 'Kue', 'Pastri'];
-
 export default function Home() {
-  const [activeCategory, setActiveCategory] = useState('Semua');
-  const [searchTerm, setSearchTerm] = useState('');
-
-  const filteredProducts = allProducts.filter(product => {
-    const inCategory = activeCategory === 'Semua' || product.category === activeCategory;
-    const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase());
-    return inCategory && matchesSearch;
-  });
-
   return (
     <div className="container mx-auto px-4 py-8">
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold text-foreground">Ayo Cari Roti Favoritmu!</h1>
-        <p className="text-muted-foreground mt-1">Temukan kelezatan di setiap gigitan.</p>
+      <header className="mb-8 text-center">
+        <h1 className="text-3xl font-bold text-foreground">Selamat Datang di Zieda Orders!</h1>
+        <p className="text-muted-foreground mt-2">Pesan roti dan kue favorit Anda dengan mudah.</p>
       </header>
 
-      <div className="flex gap-4 mb-6">
-        <div className="relative flex-grow">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-          <Input 
-            placeholder="Cari produk..." 
-            className="pl-10 h-12 bg-card"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-        </div>
-        <Button variant="outline" size="icon" className="h-12 w-12 flex-shrink-0 bg-card">
-          <SlidersHorizontal className="h-5 w-5" />
-        </Button>
-      </div>
-      
-      <div className="mb-8">
-        <h2 className="text-lg font-semibold mb-3">Kategori</h2>
-        <div className="flex gap-3 overflow-x-auto pb-2">
-          {categories.map(category => (
-            <Button 
-              key={category} 
-              variant={activeCategory === category ? 'default' : 'secondary'}
-              className={cn(
-                "rounded-full whitespace-nowrap",
-                activeCategory === category ? 'bg-primary text-primary-foreground' : 'bg-card text-foreground hover:bg-muted'
-              )}
-              onClick={() => setActiveCategory(category)}
-            >
-              {category}
-            </Button>
-          ))}
-        </div>
-      </div>
+      <Card className="p-6">
+        <CardContent className="p-0">
+          <div className="grid grid-cols-4 gap-4 md:gap-8">
+            {features.map((feature) => (
+              <Link href={feature.href} key={feature.name}>
+                <div className="flex flex-col items-center justify-center gap-2 text-center group cursor-pointer">
+                  <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-md group-hover:shadow-lg transition-shadow">
+                    <feature.icon className={`h-8 w-8 ${feature.color}`} />
+                  </div>
+                  <p className="text-sm font-medium text-foreground">{feature.name}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
 
-      <div>
-        <h2 className="text-lg font-semibold mb-4">Produk Populer</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {filteredProducts.map(product => (
-            <ProductCard key={product.id} product={product} data-ai-hint="food bakery" />
-          ))}
+      <section className="mt-12">
+        <h2 className="text-2xl font-bold text-center mb-6">Produk Terlaris</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+           <Card className="flex flex-col">
+              <div className="aspect-[4/3] bg-muted rounded-t-lg">
+                <img src="https://placehold.co/600x400.png" alt="Produk 1" className="object-cover w-full h-full rounded-t-lg" data-ai-hint="cake pastry" />
+              </div>
+              <CardContent className="p-4">
+                  <h3 className="font-bold">Black Forest Cake</h3>
+                  <p className="text-sm text-muted-foreground">Kue klasik Jerman yang lezat.</p>
+              </CardContent>
+           </Card>
+           <Card className="flex flex-col">
+              <div className="aspect-[4/3] bg-muted rounded-t-lg">
+                 <img src="https://placehold.co/600x400.png" alt="Produk 2" className="object-cover w-full h-full rounded-t-lg" data-ai-hint="sourdough bread" />
+              </div>
+              <CardContent className="p-4">
+                  <h3 className="font-bold">Sourdough Loaf</h3>
+                  <p className="text-sm text-muted-foreground">Roti sehat dengan rasa khas.</p>
+              </CardContent>
+           </Card>
+           <Card className="flex flex-col">
+              <div className="aspect-[4/3] bg-muted rounded-t-lg">
+                 <img src="https://placehold.co/600x400.png" alt="Produk 3" className="object-cover w-full h-full rounded-t-lg" data-ai-hint="croissant pastry" />
+              </div>
+              <CardContent className="p-4">
+                  <h3 className="font-bold">Croissant Mentega</h3>
+                  <p className="text-sm text-muted-foreground">Renyah di luar, lembut di dalam.</p>
+              </CardContent>
+           </Card>
         </div>
-        {filteredProducts.length === 0 && (
-          <p className="text-center text-muted-foreground mt-10">Oops! Produk tidak ditemukan.</p>
-        )}
-      </div>
+      </section>
     </div>
   );
 }
