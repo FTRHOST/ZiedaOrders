@@ -14,6 +14,9 @@ import { useToast } from "@/hooks/use-toast";
 import { ImageWithSkeleton } from "@/components/image-with-skeleton";
 import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
+import { useAuth } from "@/hooks/use-auth";
+import { db } from "@/lib/firebase";
+import { doc, setDoc, serverTimestamp, collection, addDoc } from "firebase/firestore";
 
 const formSchema = z.object({
   name: z.string().min(2, "Nama minimal 2 karakter."),
@@ -26,6 +29,7 @@ const formSchema = z.object({
 
 export default function CheckoutPage() {
   const { cartItems, cartTotal, clearCart } = useCart();
+  const { user } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
 
@@ -41,18 +45,49 @@ export default function CheckoutPage() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
-    toast({
-      title: "Pembayaran Berhasil!",
-      description: "Pesanan Anda sedang diproses. Terima kasih!",
-    });
-    clearCart();
-    router.push("/orders");
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    if (!user) {
+      toast({
+        variant: "destructive",
+        title: "Anda harus masuk untuk melanjutkan",
+        description: "Silakan masuk untuk menyelesaikan pesanan Anda.",
+      });
+      router.push('/login');
+      return;
+    }
+
+    try {
+      const ordersRef = collection(db, 'users', user.uid, 'orders');
+      await addDoc(ordersRef, {
+        id: `ORD-${Date.now()}`,
+        date: serverTimestamp(),
+        status: 'Diproses',
+        total: cartTotal,
+        items: cartItems.map(item => ({ name: item.name, quantity: item.quantity, price: item.price })),
+        shippingInfo: values,
+      });
+
+      toast({
+        title: "Pembayaran Berhasil!",
+        description: "Pesanan Anda sedang diproses. Terima kasih!",
+      });
+      clearCart();
+      router.push("/orders");
+
+    } catch (error) {
+      console.error("Error creating order:", error);
+      toast({
+        variant: "destructive",
+        title: "Gagal membuat pesanan",
+        description: "Terjadi kesalahan saat menyimpan pesanan Anda. Silakan coba lagi.",
+      });
+    }
   }
 
   if (cartItems.length === 0) {
-    router.push('/');
+    if (typeof window !== 'undefined') {
+      router.push('/');
+    }
     return null;
   }
 
