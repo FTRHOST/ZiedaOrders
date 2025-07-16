@@ -11,7 +11,7 @@ import type { Product } from "@/context/cart-provider";
 import { useCart } from "@/hooks/use-cart";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Minus } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 
 interface ProductCardProps extends React.HTMLAttributes<HTMLDivElement> {
   product: Product;
@@ -33,12 +33,22 @@ export function ProductCard({ product, ...props }: ProductCardProps) {
       });
     }
   };
+  
+  const handleIncrease = () => {
+    updateQuantity(product.id, quantityInCart + 1);
+  };
 
-  const handleDecreaseFromCart = () => {
-    if (itemInCart) {
-        updateQuantity(product.id, itemInCart.quantity - 1);
+  const handleDecrease = () => {
+    updateQuantity(product.id, quantityInCart - 1);
+  };
+
+  const handleQuantityChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newQuantity = parseInt(e.target.value, 10);
+    if (!isNaN(newQuantity) && newQuantity >= 0) {
+      updateQuantity(product.id, newQuantity);
     }
   };
+
 
   return (
     <Card className="flex items-center p-4 gap-4 rounded-xl shadow-sm hover:bg-muted transition-colors" {...props}>
@@ -60,11 +70,17 @@ export function ProductCard({ product, ...props }: ProductCardProps) {
       <div className="flex items-center gap-2 flex-shrink-0">
         {quantityInCart > 0 ? (
             <>
-                <Button onClick={handleDecreaseFromCart} size="icon" variant="outline" className="rounded-full h-10 w-10">
+                <Button onClick={handleDecrease} size="icon" variant="outline" className="rounded-full h-10 w-10">
                     <Minus className="h-4 w-4"/>
                 </Button>
-                <span className="font-bold w-4 text-center">{quantityInCart}</span>
-                <Button onClick={handleAddToCart} size="icon" className="rounded-full h-10 w-10">
+                <Input
+                    type="number"
+                    value={quantityInCart}
+                    onChange={handleQuantityChange}
+                    className="h-10 w-16 text-center font-bold"
+                    min="0"
+                />
+                <Button onClick={handleIncrease} size="icon" className="rounded-full h-10 w-10">
                     <Plus className="h-5 w-5"/>
                 </Button>
             </>

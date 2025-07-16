@@ -8,9 +8,17 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useCart } from "@/hooks/use-cart";
 import { Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
+import { Input } from "@/components/ui/input";
 
 export default function CartPage() {
   const { cartItems, cartTotal, updateQuantity, removeFromCart } = useCart();
+
+  const handleQuantityChange = (productId: string, e: React.ChangeEvent<HTMLInputElement>) => {
+    const newQuantity = parseInt(e.target.value, 10);
+    if (!isNaN(newQuantity) && newQuantity >= 0) {
+      updateQuantity(productId, newQuantity);
+    }
+  };
 
   if (cartItems.length === 0) {
     return (
@@ -49,12 +57,18 @@ export default function CartPage() {
                         <Image src={item.image} alt={item.name} width={64} height={64} className="rounded-md object-cover" />
                       </TableCell>
                       <TableCell className="font-medium">{item.name}</TableCell>
-                      <TableCell className="text-center">
+                      <TableCell>
                         <div className="flex items-center justify-center gap-2">
                           <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => updateQuantity(item.id, item.quantity - 1)}>
                             <Minus className="h-4 w-4" />
                           </Button>
-                          <span className="w-8 text-center">{item.quantity}</span>
+                          <Input
+                            type="number"
+                            value={item.quantity}
+                            onChange={(e) => handleQuantityChange(item.id, e)}
+                            className="h-8 w-14 text-center"
+                            min="0"
+                          />
                           <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => updateQuantity(item.id, item.quantity + 1)}>
                             <Plus className="h-4 w-4" />
                           </Button>
