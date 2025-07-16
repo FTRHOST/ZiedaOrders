@@ -12,6 +12,7 @@ import { AuthProvider } from '@/context/auth-provider';
 import { useEffect } from 'react';
 import AOS from 'aos';
 import 'aos/dist/aos.css';
+import { CartShortcut } from '@/components/layout/cart-shortcut';
 
 
 export default function RootLayout({
@@ -41,6 +42,7 @@ export default function RootLayout({
               <main className="flex-1 pb-24 md:pb-0">{children}</main>
               <Footer />
             </div>
+            <CartShortcut />
             <Toaster />
           </CartProvider>
         </AuthProvider>
