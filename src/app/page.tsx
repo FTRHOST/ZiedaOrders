@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Card, CardContent } from "@/components/ui/card";
 import { Sandwich, Cake, Gift, MapPin, Tag, CalendarCheck, Star, Mail } from 'lucide-react';
 import * as React from 'react';
+import { useAuth } from '@/hooks/use-auth';
 
 const features = [
   { name: 'Produk', icon: Sandwich, color: 'text-orange-500', href: '/products' },
@@ -18,10 +19,14 @@ const features = [
 ];
 
 export default function Home() {
+  const { user } = useAuth();
+  
   return (
     <div className="container mx-auto px-4 py-8">
       <header className="mb-8 text-center">
-        <h1 className="text-3xl font-bold text-foreground">Selamat Datang di Zieda Orders!</h1>
+        <h1 className="text-3xl font-bold text-foreground">
+          {user ? `Selamat Datang, ${user.displayName?.split(' ')[0] || 'Pelanggan'}!` : 'Selamat Datang di Zieda Orders!'}
+        </h1>
         <p className="text-muted-foreground mt-2">Pesan roti dan kue favorit Anda dengan mudah.</p>
       </header>
 
