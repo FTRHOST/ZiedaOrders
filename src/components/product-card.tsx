@@ -3,17 +3,27 @@
 
 import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardContent,
+  Card
 } from "@/components/ui/card";
 import type { Product } from "@/context/cart-provider";
 import { useCart } from "@/hooks/use-cart";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Minus, Heart } from "lucide-react";
+import { Plus, Minus, Heart, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { ImageWithSkeleton } from "./image-with-skeleton";
 import { useFavorites } from "@/hooks/use-favorite";
 import { cn } from "@/lib/utils";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogClose,
+  DialogFooter
+} from "@/components/ui/dialog"
+
 
 interface ProductCardProps extends React.HTMLAttributes<HTMLDivElement> {
   product: Product;
@@ -28,7 +38,8 @@ export function ProductCard({ product, ...props }: ProductCardProps) {
   const quantityInCart = itemInCart ? itemInCart.quantity : 0;
   const isFavorite = favorites.includes(product.id);
 
-  const handleAddToCart = () => {
+  const handleAddToCart = (e: React.MouseEvent) => {
+    e.stopPropagation();
     addToCart(product);
     if (!itemInCart) {
       toast({
@@ -38,15 +49,18 @@ export function ProductCard({ product, ...props }: ProductCardProps) {
     }
   };
   
-  const handleIncrease = () => {
+  const handleIncrease = (e: React.MouseEvent) => {
+    e.stopPropagation();
     updateQuantity(product.id, quantityInCart + 1);
   };
 
-  const handleDecrease = () => {
+  const handleDecrease = (e: React.MouseEvent) => {
+    e.stopPropagation();
     updateQuantity(product.id, quantityInCart - 1);
   };
 
   const handleQuantityChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    e.stopPropagation();
     const newQuantity = parseInt(e.target.value, 10);
     if (!isNaN(newQuantity) && newQuantity >= 0) {
       updateQuantity(product.id, newQuantity);
@@ -64,32 +78,75 @@ export function ProductCard({ product, ...props }: ProductCardProps) {
   };
 
   return (
-    <Card className="flex p-4 gap-4 rounded-xl shadow-sm hover:bg-muted transition-colors" {...props}>
-      <div className="relative w-20 h-20 flex-shrink-0">
-          <ImageWithSkeleton
-            src={product.image}
-            alt={product.name}
-            className="rounded-lg"
-          />
-      </div>
-      <div className="flex flex-col justify-between flex-grow">
-        <div className="flex justify-between items-start gap-2">
-            <div className="flex-grow">
-              <h3 className="font-bold text-base text-foreground mb-1 truncate">{product.name}</h3>
-              <p className="text-sm text-muted-foreground">{product.category}</p>
+    <Dialog>
+      <DialogTrigger asChild>
+        <Card className="flex p-4 gap-4 rounded-xl shadow-sm hover:bg-muted transition-colors cursor-pointer" {...props}>
+          <div className="relative w-20 h-20 flex-shrink-0">
+              <ImageWithSkeleton
+                src={product.image}
+                alt={product.name}
+                className="rounded-lg"
+              />
+          </div>
+          <div className="flex flex-col justify-between flex-grow">
+            <div className="flex justify-between items-start gap-2">
+                <div className="flex-grow">
+                  <h3 className="font-bold text-base text-foreground mb-1 truncate">{product.name}</h3>
+                  <p className="text-sm text-muted-foreground">{product.category}</p>
+                </div>
+                <Button variant="ghost" size="icon" className="h-8 w-8 flex-shrink-0" onClick={handleToggleFavorite}>
+                    <Heart className={cn("h-5 w-5", isFavorite ? "text-red-500 fill-red-500" : "text-muted-foreground")}/>
+                </Button>
             </div>
-            <Button variant="ghost" size="icon" className="h-8 w-8 flex-shrink-0" onClick={handleToggleFavorite}>
-                <Heart className={cn("h-5 w-5", isFavorite ? "text-red-500 fill-red-500" : "text-muted-foreground")}/>
-            </Button>
-        </div>
 
-        <div className="flex justify-between items-center mt-2">
-            <p className="text-base font-bold text-primary">
+            <div className="flex justify-between items-center mt-2">
+                <p className="text-base font-bold text-primary">
+                Rp{product.price.toLocaleString('id-ID')}
+                </p>
+                <div className="flex items-center gap-2 flex-shrink-0">
+                {quantityInCart > 0 ? (
+                    <>
+                        <Button onClick={handleDecrease} size="icon" variant="outline" className="rounded-full h-8 w-8">
+                            <Minus className="h-4 w-4"/>
+                        </Button>
+                        <Input
+                            type="number"
+                            value={quantityInCart}
+                            onChange={handleQuantityChange}
+                            className="h-8 w-12 text-center font-bold"
+                            min="0"
+                            onClick={(e) => e.stopPropagation()}
+                        />
+                        <Button onClick={handleIncrease} size="icon" className="rounded-full h-8 w-8">
+                            <Plus className="h-4 w-4"/>
+                        </Button>
+                    </>
+                ) : (
+                    <Button onClick={handleAddToCart} size="icon" className="rounded-full h-8 w-8">
+                        <Plus className="h-4 w-4"/>
+                    </Button>
+                )}
+                </div>
+            </div>
+          </div>
+        </Card>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-[425px]">
+        <div className="relative aspect-video w-full">
+            <ImageWithSkeleton src={product.image} alt={product.name} className="rounded-lg" />
+        </div>
+        <DialogHeader>
+          <DialogTitle>{product.name}</DialogTitle>
+          <DialogDescription>
+            {product.description}
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter className="flex-row items-center justify-between w-full">
+           <p className="text-xl font-bold text-primary">
             Rp{product.price.toLocaleString('id-ID')}
-            </p>
-            <div className="flex items-center gap-2 flex-shrink-0">
+           </p>
             {quantityInCart > 0 ? (
-                <>
+                 <div className="flex items-center gap-2 flex-shrink-0">
                     <Button onClick={handleDecrease} size="icon" variant="outline" className="rounded-full h-8 w-8">
                         <Minus className="h-4 w-4"/>
                     </Button>
@@ -99,19 +156,20 @@ export function ProductCard({ product, ...props }: ProductCardProps) {
                         onChange={handleQuantityChange}
                         className="h-8 w-12 text-center font-bold"
                         min="0"
+                        onClick={(e) => e.stopPropagation()}
                     />
                     <Button onClick={handleIncrease} size="icon" className="rounded-full h-8 w-8">
                         <Plus className="h-4 w-4"/>
                     </Button>
-                </>
+                </div>
             ) : (
-                <Button onClick={handleAddToCart} size="icon" className="rounded-full h-8 w-8">
-                    <Plus className="h-4 w-4"/>
+                <Button onClick={handleAddToCart}>
+                    <Plus className="h-4 w-4 mr-2"/>
+                    Tambah
                 </Button>
             )}
-            </div>
-        </div>
-      </div>
-    </Card>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
