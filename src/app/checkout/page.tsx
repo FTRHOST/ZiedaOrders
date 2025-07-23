@@ -18,6 +18,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { db } from "@/lib/firebase";
 import { doc, setDoc, serverTimestamp, collection, addDoc, getDoc } from "firebase/firestore";
 import { useEffect } from "react";
+import { Loader2 } from "lucide-react";
 
 const formSchema = z.object({
   name: z.string().min(2, "Nama minimal 2 karakter."),
@@ -30,7 +31,7 @@ const formSchema = z.object({
 
 export default function CheckoutPage() {
   const { cartItems, cartTotal, clearCart } = useCart();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
 
@@ -47,6 +48,17 @@ export default function CheckoutPage() {
   });
 
   useEffect(() => {
+    if (!authLoading && !user) {
+      toast({
+        title: "Harap Masuk",
+        description: "Anda harus masuk untuk melanjutkan ke checkout.",
+        variant: "destructive"
+      });
+      router.push('/login');
+    }
+  }, [user, authLoading, router, toast]);
+
+  useEffect(() => {
     async function fetchUserData() {
       if (user) {
         const userDocRef = doc(db, 'users', user.uid);
@@ -61,12 +73,14 @@ export default function CheckoutPage() {
         }
       }
     }
-    fetchUserData();
+    if(user) {
+      fetchUserData();
+    }
   }, [user, form]);
 
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (!user) {
+    if (!user) { // Double check, just in case
       toast({
         variant: "destructive",
         title: "Anda harus masuk untuk melanjutkan",
@@ -77,13 +91,18 @@ export default function CheckoutPage() {
     }
 
     try {
-      const ordersRef = collection(db, 'users', user.uid, 'orders');
-      await addDoc(ordersRef, {
-        id: `ORD-${Date.now()}`,
+      // Create a unique order ID
+      const orderId = `ORD-${Date.now()}-${user.uid.substring(0, 5)}`;
+      
+      const ordersCollectionRef = collection(db, 'users', user.uid, 'orders');
+      const orderDocRef = doc(ordersCollectionRef, orderId);
+
+      await setDoc(orderDocRef, {
+        id: orderId,
         date: serverTimestamp(),
         status: 'Diproses',
         total: cartTotal,
-        items: cartItems.map(item => ({ name: item.name, quantity: item.quantity, price: item.price })),
+        items: cartItems.map(item => ({ id: item.id, name: item.name, quantity: item.quantity, price: item.price, image: item.image })),
         shippingInfo: {
           name: values.name,
           address: values.address,
@@ -114,6 +133,14 @@ export default function CheckoutPage() {
         description: "Terjadi kesalahan saat menyimpan pesanan Anda. Silakan coba lagi.",
       });
     }
+  }
+
+  if (authLoading || !user) {
+    return (
+      <div className="flex justify-center items-center h-[calc(100vh-15rem)]">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+      </div>
+    );
   }
 
   if (cartItems.length === 0) {
@@ -186,7 +213,10 @@ export default function CheckoutPage() {
                 </div>
               </CardContent>
               <CardFooter>
-                 <Button type="submit" className="w-full" size="lg">Bayar Sekarang</Button>
+                 <Button type="submit" className="w-full" size="lg" disabled={form.formState.isSubmitting}>
+                  {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  Bayar Sekarang
+                 </Button>
               </CardFooter>
             </Card>
           </div>

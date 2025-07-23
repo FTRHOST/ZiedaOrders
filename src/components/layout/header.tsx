@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import { CakeSlice, ShoppingCart, Home, History, Compass, LogOut, LogIn, User, Gift, Tag } from "lucide-react";
+import { CakeSlice, ShoppingCart, Home, History, Compass, LogOut, LogIn, User, Gift, Tag, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useCart } from "@/hooks/use-cart";
@@ -28,8 +28,8 @@ export function Header() {
     { href: "/", label: "Beranda", icon: Home },
     { href: "/products", label: "Katalog", icon: Compass },
     { href: "/packages", label: "Paket", icon: Gift },
-    { href: "/promos", label: "Promo", icon: Tag },
     { href: "/orders", label: "Pesanan", icon: History },
+    { href: "/contact", label: "Kontak", icon: Phone },
   ];
 
   const isNavLinkActive = (href: string) => {
@@ -95,6 +95,12 @@ export function Header() {
                     <Link href="/profile">
                         <User className="mr-2 h-4 w-4" />
                         <span>Profil</span>
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/orders">
+                        <History className="mr-2 h-4 w-4" />
+                        <span>Pesanan Saya</span>
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />

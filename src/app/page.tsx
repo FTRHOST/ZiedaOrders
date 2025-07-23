@@ -11,12 +11,12 @@ import { ImageWithSkeleton } from '@/components/image-with-skeleton';
 const features = [
   { name: 'Produk', icon: Sandwich, color: 'text-primary', href: '/products' },
   { name: 'Paket', icon: Cake, color: 'text-primary', href: '/packages' },
-  { name: 'Paket Hampers', icon: Gift, color: 'text-primary', href: '/packages' },
-  { name: 'Toko Terdekat', icon: MapPin, color: 'text-primary', href: '/stores' },
   { name: 'Promo', icon: Tag, color: 'text-primary', href: '/promos' },
   { name: 'Reservasi', icon: CalendarCheck, color: 'text-primary', href: '/reservations' },
+  { name: 'Lokasi', icon: MapPin, color: 'text-primary', href: '/stores' },
   { name: 'Testimoni', icon: Star, color: 'text-primary', href: '/testimonials' },
-  { name: 'Kontak Kami', icon: Mail, color: 'text-primary', href: '/contact' },
+  { name: 'Kontak', icon: Mail, color: 'text-primary', href: '/contact' },
+  { name: 'Hampers', icon: Gift, color: 'text-primary', href: '/packages' },
 ];
 
 export default function Home() {
@@ -28,8 +28,8 @@ export default function Home() {
       <section className="relative h-64 md:h-80 w-full" data-aos="fade-in">
         <div className="absolute inset-0 z-0">
             <ImageWithSkeleton
-                src="/background.png"
-                alt="Zieda Orders shop background 1600x900"
+                src="https://placehold.co/1600x900.png"
+                alt="Zieda Orders shop background"
                 className="object-cover"
                 data-ai-hint="bakery shop"
                 priority
