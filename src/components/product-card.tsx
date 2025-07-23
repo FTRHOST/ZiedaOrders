@@ -64,7 +64,7 @@ export function ProductCard({ product, ...props }: ProductCardProps) {
   };
 
   return (
-    <Card className="flex items-center p-4 gap-4 rounded-xl shadow-sm hover:bg-muted transition-colors" {...props}>
+    <Card className="flex p-4 gap-4 rounded-xl shadow-sm hover:bg-muted transition-colors" {...props}>
       <div className="relative w-20 h-20 flex-shrink-0">
           <ImageWithSkeleton
             src={product.image}
@@ -72,9 +72,9 @@ export function ProductCard({ product, ...props }: ProductCardProps) {
             className="rounded-lg"
           />
       </div>
-      <CardContent className="flex-grow p-0">
-        <div className="flex justify-between items-start">
-            <div>
+      <div className="flex flex-col justify-between flex-grow">
+        <div className="flex justify-between items-start gap-2">
+            <div className="flex-grow">
               <h3 className="font-bold text-base text-foreground mb-1 truncate">{product.name}</h3>
               <p className="text-sm text-muted-foreground">{product.category}</p>
             </div>
@@ -83,34 +83,35 @@ export function ProductCard({ product, ...props }: ProductCardProps) {
             </Button>
         </div>
 
-        <p className="text-base font-bold text-primary mt-2">
-          Rp{product.price.toLocaleString('id-ID')}
-        </p>
-      </CardContent>
-      <div className="flex items-center gap-2 flex-shrink-0">
-        {quantityInCart > 0 ? (
-            <>
-                <Button onClick={handleDecrease} size="icon" variant="outline" className="rounded-full h-10 w-10">
-                    <Minus className="h-4 w-4"/>
+        <div className="flex justify-between items-center mt-2">
+            <p className="text-base font-bold text-primary">
+            Rp{product.price.toLocaleString('id-ID')}
+            </p>
+            <div className="flex items-center gap-2 flex-shrink-0">
+            {quantityInCart > 0 ? (
+                <>
+                    <Button onClick={handleDecrease} size="icon" variant="outline" className="rounded-full h-8 w-8">
+                        <Minus className="h-4 w-4"/>
+                    </Button>
+                    <Input
+                        type="number"
+                        value={quantityInCart}
+                        onChange={handleQuantityChange}
+                        className="h-8 w-12 text-center font-bold"
+                        min="0"
+                    />
+                    <Button onClick={handleIncrease} size="icon" className="rounded-full h-8 w-8">
+                        <Plus className="h-4 w-4"/>
+                    </Button>
+                </>
+            ) : (
+                <Button onClick={handleAddToCart} size="icon" className="rounded-full h-8 w-8">
+                    <Plus className="h-4 w-4"/>
                 </Button>
-                <Input
-                    type="number"
-                    value={quantityInCart}
-                    onChange={handleQuantityChange}
-                    className="h-10 w-16 text-center font-bold"
-                    min="0"
-                />
-                <Button onClick={handleIncrease} size="icon" className="rounded-full h-10 w-10">
-                    <Plus className="h-5 w-5"/>
-                </Button>
-            </>
-        ) : (
-            <Button onClick={handleAddToCart} size="icon" className="rounded-full h-10 w-10">
-                <Plus className="h-5 w-5"/>
-            </Button>
-        )}
+            )}
+            </div>
+        </div>
       </div>
     </Card>
   );
 }
-
