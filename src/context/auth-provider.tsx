@@ -32,6 +32,8 @@ const createUserProfileDocument = async (user: User, additionalData: object = {}
                 email,
                 photoURL,
                 createdAt,
+                // Automatically make new users admins for initial setup
+                isAdmin: true, 
                 ...additionalData,
             });
         } catch (error) {
@@ -48,10 +50,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (userAuth) => {
       if (userAuth) {
-        await createUserProfileDocument(userAuth);
+        // When user logs in, merge their auth data with firestore data
         const userDocRef = doc(db, 'users', userAuth.uid);
         const userDoc = await getDoc(userDocRef);
-        setUser({ ...userAuth, ...userDoc.data() });
+        if (userDoc.exists()) {
+            setUser({ ...userAuth, ...userDoc.data() });
+        } else {
+            // This case handles users created before firestore profile was implemented
+             await createUserProfileDocument(userAuth);
+             const newUserDoc = await getDoc(userDocRef);
+             setUser({ ...userAuth, ...newUserDoc.data()});
+        }
       } else {
         setUser(null);
       }
@@ -87,7 +96,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     try {
         const { user } = await createUserWithEmailAndPassword(auth, email, password);
         await updateProfile(user, { displayName: name });
-        await createUserProfileDocument(user, { displayName: name });
+        await createUserProfileDocument(user, { displayName: name, isAdmin: true });
          // Re-fetch user to get merged data
         const userDocRef = doc(db, 'users', user.uid);
         const userDoc = await getDoc(userDocRef);
