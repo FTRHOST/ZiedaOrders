@@ -131,17 +131,17 @@ export function ProductCard({ product, ...props }: ProductCardProps) {
           </div>
         </Card>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
-        <div className="relative aspect-video w-full">
-            <ImageWithSkeleton src={product.image} alt={product.name} className="rounded-lg" />
+      <DialogContent className="sm:max-w-[425px] p-0">
+        <div className="relative aspect-[4/3] w-full">
+            <ImageWithSkeleton src={product.image} alt={product.name} className="rounded-t-lg" data-ai-hint="food bread" />
         </div>
-        <DialogHeader className="text-center">
+        <DialogHeader className="p-6 text-center">
           <DialogTitle className="text-2xl">{product.name}</DialogTitle>
           <DialogDescription>
             {product.description}
           </DialogDescription>
         </DialogHeader>
-        <DialogFooter className="flex-row items-center justify-between w-full">
+        <DialogFooter className="flex-row items-center justify-between w-full px-6 pb-6">
            <p className="text-xl font-bold text-primary">
             Rp{product.price.toLocaleString('id-ID')}
            </p>
