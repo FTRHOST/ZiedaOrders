@@ -75,7 +75,7 @@ export function ProductCard({ product, ...props }: ProductCardProps) {
       <CardContent className="flex-grow p-0">
         <div className="flex justify-between items-start">
             <div>
-              <h3 className="font-bold text-base text-foreground mb-1">{product.name}</h3>
+              <h3 className="font-bold text-base text-foreground mb-1 truncate">{product.name}</h3>
               <p className="text-sm text-muted-foreground">{product.category}</p>
             </div>
             <Button variant="ghost" size="icon" className="h-8 w-8 flex-shrink-0" onClick={handleToggleFavorite}>
@@ -113,3 +113,4 @@ export function ProductCard({ product, ...props }: ProductCardProps) {
     </Card>
   );
 }
+
