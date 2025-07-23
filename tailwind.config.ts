@@ -86,10 +86,20 @@ export default {
             height: '0',
           },
         },
+        'morph-zoom-in': {
+          '0%': { transform: 'scale(0.95) translateY(-10px)', opacity: '0' },
+          '100%': { transform: 'scale(1) translateY(0)', opacity: '1' },
+        },
+        'morph-zoom-out': {
+           '0%': { transform: 'scale(1) translateY(0)', opacity: '1' },
+          '100%': { transform: 'scale(0.95) translateY(-10px)', opacity: '0' },
+        }
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
+        'morph-zoom-in': 'morph-zoom-in 0.2s ease-out',
+        'morph-zoom-out': 'morph-zoom-out 0.2s ease-in',
       },
     },
   },
