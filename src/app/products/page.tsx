@@ -12,7 +12,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 
-const allProducts: Product[] = [
+export const allProducts: Product[] = [
   { id: '1', name: 'Roti Tawar Gandum', price: 25000, image: 'https://placehold.co/600x400.png', description: 'Roti tawar gandum utuh yang sehat dan lezat.', category: 'Roti' },
   { id: '2', name: 'Baguette Klasik', price: 20000, image: 'https://placehold.co/600x400.png', description: 'Baguette renyah dengan resep asli Perancis.', category: 'Roti' },
   { id: '3', name: 'Roti Sobek Cokelat', price: 35000, image: 'https://placehold.co/600x400.png', description: 'Roti sobek lembut dengan isian cokelat melimpah.', category: 'Roti' },

@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import { CakeSlice, ShoppingCart, Home, History, Compass, LogOut, LogIn, User, Gift, Tag, Phone } from "lucide-react";
+import { CakeSlice, ShoppingCart, Home, History, Compass, LogOut, LogIn, User, Gift, Tag, Phone, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useCart } from "@/hooks/use-cart";
@@ -18,11 +18,32 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useEffect, useState } from "react";
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 
 export function Header() {
   const { cartCount } = useCart();
   const { user, signOut } = useAuth();
   const pathname = usePathname();
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    const checkAdminStatus = async () => {
+      if (user) {
+        const userDocRef = doc(db, 'users', user.uid);
+        const userDoc = await getDoc(userDocRef);
+        if (userDoc.exists() && userDoc.data().isAdmin) {
+          setIsAdmin(true);
+        } else {
+          setIsAdmin(false);
+        }
+      } else {
+        setIsAdmin(false);
+      }
+    };
+    checkAdminStatus();
+  }, [user]);
 
   const navLinks = [
     { href: "/", label: "Beranda", icon: Home },
@@ -34,6 +55,11 @@ export function Header() {
 
   const isNavLinkActive = (href: string) => {
     if (href === "/") return pathname === "/";
+    // Check if the current path starts with the link's href.
+    // Also, ensure we don't highlight a parent route if a more specific child is active.
+    // e.g., don't highlight /admin if we are on /admin/products
+    if(pathname.startsWith('/admin')) return false;
+
     return pathname.startsWith(href);
   };
 
@@ -79,7 +105,7 @@ export function Header() {
                   <Button variant="ghost" className="relative h-10 w-10 rounded-full">
                     <Avatar className="h-10 w-10">
                       <AvatarImage src={user.photoURL ?? ''} alt={user.displayName ?? 'User'} />
-                      <AvatarFallback>{user.displayName?.charAt(0) ?? 'U'}</AvatarFallback>
+                      <AvatarFallback>{user.displayName?.charAt(0)?.toUpperCase() ?? 'U'}</AvatarFallback>
                     </Avatar>
                   </Button>
                 </DropdownMenuTrigger>
@@ -103,6 +129,14 @@ export function Header() {
                         <span>Pesanan Saya</span>
                     </Link>
                   </DropdownMenuItem>
+                  {isAdmin && (
+                    <DropdownMenuItem asChild>
+                      <Link href="/admin">
+                        <ShieldCheck className="mr-2 h-4 w-4" />
+                        <span>Admin Panel</span>
+                      </Link>
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={signOut}>
                     <LogOut className="mr-2 h-4 w-4" />
