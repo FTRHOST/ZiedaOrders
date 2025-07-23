@@ -11,7 +11,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
 const AdminSidebarNav = ({ isSheet = false }: { isSheet?: boolean }) => {
     const pathname = usePathname();
@@ -129,6 +129,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                             </Button>
                         </SheetTrigger>
                         <SheetContent side="left" className="flex flex-col p-0">
+                             <SheetHeader>
+                                <SheetTitle className="sr-only">Menu Navigasi</SheetTitle>
+                            </SheetHeader>
                             <AdminSidebarNav isSheet={true} />
                         </SheetContent>
                     </Sheet>
