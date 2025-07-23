@@ -85,8 +85,8 @@ export default function ProductsPage() {
               key={product.id} 
               product={product} 
               data-ai-hint="food bakery"
-              data-aos="fade-up"
-              data-aos-delay={index * 100}
+              data-aos="zoom-in-up"
+              data-aos-delay={index * 50}
             />
           ))}
         </div>

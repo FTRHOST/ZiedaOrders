@@ -80,53 +80,53 @@ export function ProductCard({ product, ...props }: ProductCardProps) {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Card className="flex p-4 gap-4 rounded-xl shadow-sm hover:bg-muted transition-colors cursor-pointer" {...props}>
-          <div className="relative w-20 h-20 flex-shrink-0">
-              <ImageWithSkeleton
-                src={product.image}
-                alt={product.name}
-                className="rounded-lg"
-              />
-          </div>
-          <div className="flex flex-col justify-between flex-grow">
-            <div className="flex justify-between items-start gap-2">
-                <div className="flex-grow">
+        <Card className="flex flex-col p-4 gap-4 rounded-xl shadow-sm hover:bg-muted transition-colors cursor-pointer" {...props}>
+          <div className="flex gap-4">
+              <div className="relative w-20 h-20 flex-shrink-0">
+                  <ImageWithSkeleton
+                    src={product.image}
+                    alt={product.name}
+                    className="rounded-lg"
+                  />
+              </div>
+              <div className="flex-grow flex flex-col justify-between">
+                <div>
                   <h3 className="font-bold text-base text-foreground mb-1 truncate">{product.name}</h3>
                   <p className="text-sm text-muted-foreground">{product.category}</p>
                 </div>
-                <Button variant="ghost" size="icon" className="h-8 w-8 flex-shrink-0" onClick={handleToggleFavorite}>
-                    <Heart className={cn("h-5 w-5", isFavorite ? "text-red-500 fill-red-500" : "text-muted-foreground")}/>
-                </Button>
-            </div>
-
-            <div className="flex justify-between items-center mt-2">
-                <p className="text-base font-bold text-primary">
-                Rp{product.price.toLocaleString('id-ID')}
+                <p className="text-base font-bold text-primary mt-1">
+                    Rp{product.price.toLocaleString('id-ID')}
                 </p>
-                <div className="flex items-center gap-2 flex-shrink-0">
-                {quantityInCart > 0 ? (
-                    <>
-                        <Button onClick={handleDecrease} size="icon" variant="outline" className="rounded-full h-8 w-8">
-                            <Minus className="h-4 w-4"/>
-                        </Button>
-                        <Input
-                            type="number"
-                            value={quantityInCart}
-                            onChange={handleQuantityChange}
-                            className="h-8 w-12 text-center font-bold"
-                            min="0"
-                            onClick={(e) => e.stopPropagation()}
-                        />
-                        <Button onClick={handleIncrease} size="icon" className="rounded-full h-8 w-8">
-                            <Plus className="h-4 w-4"/>
-                        </Button>
-                    </>
-                ) : (
-                    <Button onClick={handleAddToCart} size="icon" className="rounded-full h-8 w-8">
-                        <Plus className="h-4 w-4"/>
-                    </Button>
-                )}
-                </div>
+              </div>
+          </div>
+          <div className="flex justify-between items-center w-full">
+            <Button variant="ghost" size="icon" className="h-9 w-9" onClick={handleToggleFavorite}>
+                <Heart className={cn("h-5 w-5", isFavorite ? "text-red-500 fill-red-500" : "text-muted-foreground")}/>
+            </Button>
+            <div className="flex items-center gap-2 flex-shrink-0">
+              {quantityInCart > 0 ? (
+                  <>
+                      <Button onClick={handleDecrease} size="icon" variant="outline" className="rounded-full h-9 w-9">
+                          <Minus className="h-4 w-4"/>
+                      </Button>
+                      <Input
+                          type="number"
+                          value={quantityInCart}
+                          onChange={handleQuantityChange}
+                          className="h-9 w-14 text-center font-bold"
+                          min="0"
+                          onClick={(e) => e.stopPropagation()}
+                      />
+                      <Button onClick={handleIncrease} size="icon" className="rounded-full h-9 w-9">
+                          <Plus className="h-4 w-4"/>
+                      </Button>
+                  </>
+              ) : (
+                  <Button onClick={handleAddToCart} className="rounded-full h-9">
+                      <Plus className="h-4 w-4 mr-2"/>
+                      Tambah
+                  </Button>
+              )}
             </div>
           </div>
         </Card>
@@ -135,8 +135,8 @@ export function ProductCard({ product, ...props }: ProductCardProps) {
         <div className="relative aspect-video w-full">
             <ImageWithSkeleton src={product.image} alt={product.name} className="rounded-lg" />
         </div>
-        <DialogHeader>
-          <DialogTitle>{product.name}</DialogTitle>
+        <DialogHeader className="text-center">
+          <DialogTitle className="text-2xl">{product.name}</DialogTitle>
           <DialogDescription>
             {product.description}
           </DialogDescription>
@@ -147,23 +147,23 @@ export function ProductCard({ product, ...props }: ProductCardProps) {
            </p>
             {quantityInCart > 0 ? (
                  <div className="flex items-center gap-2 flex-shrink-0">
-                    <Button onClick={handleDecrease} size="icon" variant="outline" className="rounded-full h-8 w-8">
+                    <Button onClick={handleDecrease} size="icon" variant="outline" className="rounded-full h-9 w-9">
                         <Minus className="h-4 w-4"/>
                     </Button>
                     <Input
                         type="number"
                         value={quantityInCart}
                         onChange={handleQuantityChange}
-                        className="h-8 w-12 text-center font-bold"
+                        className="h-9 w-14 text-center font-bold"
                         min="0"
                         onClick={(e) => e.stopPropagation()}
                     />
-                    <Button onClick={handleIncrease} size="icon" className="rounded-full h-8 w-8">
+                    <Button onClick={handleIncrease} size="icon" className="rounded-full h-9 w-9">
                         <Plus className="h-4 w-4"/>
                     </Button>
                 </div>
             ) : (
-                <Button onClick={handleAddToCart}>
+                <Button onClick={handleAddToCart} className="rounded-full h-9">
                     <Plus className="h-4 w-4 mr-2"/>
                     Tambah
                 </Button>
