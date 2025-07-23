@@ -64,6 +64,25 @@ export default function ProductsPage() {
       }
     });
 
+  const getDynamicTitle = () => {
+    if (searchTerm) {
+      return `Hasil untuk "${searchTerm}"`;
+    }
+    if (activeCategory !== 'Semua') {
+      return `Kategori: ${activeCategory}`;
+    }
+    if (sortOption === 'harga-terendah') {
+        return 'Harga Terendah';
+    }
+    if (sortOption === 'harga-tertinggi') {
+        return 'Harga Tertinggi';
+    }
+     if (sortOption.startsWith('nama')) {
+        return 'Diurutkan berdasarkan Nama';
+    }
+    return 'Produk Populer';
+  };
+
   return (
     <div className="container mx-auto px-4 py-8">
       <header className="mb-8" data-aos="fade-down">
@@ -141,7 +160,7 @@ export default function ProductsPage() {
       </Sheet>
       
       <div data-aos="fade-up" data-aos-delay="200">
-        <h2 className="text-lg font-semibold mb-4">Produk Populer</h2>
+        <h2 className="text-lg font-semibold mb-4">{getDynamicTitle()}</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {filteredProducts.map((product, index) => (
             <ProductCard 
