@@ -1,42 +1,44 @@
 
 "use client"
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ProductCard } from "@/components/product-card";
 import type { Product } from "@/context/cart-provider";
-import { Search, SlidersHorizontal } from 'lucide-react';
+import { Search, SlidersHorizontal, Loader2 } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetFooter, SheetClose } from "@/components/ui/sheet";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-
-export const allProducts: Product[] = [
-  { id: '1', name: 'Roti Tawar Gandum', price: 25000, image: 'https://placehold.co/600x400.png', description: 'Roti tawar gandum utuh yang sehat dan lezat.', category: 'Roti' },
-  { id: '2', name: 'Baguette Klasik', price: 20000, image: 'https://placehold.co/600x400.png', description: 'Baguette renyah dengan resep asli Perancis.', category: 'Roti' },
-  { id: '3', name: 'Roti Sobek Cokelat', price: 35000, image: 'https://placehold.co/600x400.png', description: 'Roti sobek lembut dengan isian cokelat melimpah.', category: 'Roti' },
-  { id: '4', name: 'Sourdough Loaf', price: 45000, image: 'https://placehold.co/600x400.png', description: 'Roti sourdough artisan dengan tekstur kenyal.', category: 'Roti' },
-  { id: '5', name: 'Black Forest Cake', price: 250000, image: 'https://placehold.co/600x400.png', description: 'Kue klasik dengan lapisan krim, cokelat, dan ceri.', category: 'Kue' },
-  { id: '6', name: 'Red Velvet Cake', price: 275000, image: 'https://placehold.co/600x400.png', description: 'Kue red velvet dengan frosting cream cheese yang lembut.', category: 'Kue' },
-  { id: '7', name: 'Cheesecake Lumer', price: 85000, image: 'https://placehold.co/600x400.png', description: 'Cheesecake panggang dengan topping blueberry.', category: 'Kue' },
-  { id: '8', name: 'Tiramisu', price: 95000, image: 'https://placehold.co/600x400.png', description: 'Dessert kopi khas Italia yang memanjakan lidah.', category: 'Kue' },
-  { id: '9', name: 'Croissant Mentega', price: 18000, image: 'https://placehold.co/600x400.png', description: 'Croissant renyah dan beraroma mentega asli.', category: 'Pastri' },
-  { id: '10', name: 'Pain au Chocolat', price: 22000, image: 'https://placehold.co/600x400.png', description: 'Pastri cokelat klasik yang disukai semua orang.', category: 'Pastri' },
-  { id: '11', name: 'Danish Kismis', price: 20000, image: 'https://placehold.co/600x400.png', description: 'Pastri danish manis dengan isian kismis.', category: 'Pastri' },
-  { id: '12', name: 'Éclair Cokelat', price: 25000, image: 'https://placehold.co/600x400.png', description: 'Éclair dengan isian vla cokelat dan lapisan ganache.', category: 'Pastri' },
-];
+import { db } from "@/lib/firebase";
+import { collection, getDocs, query, orderBy as firestoreOrderBy } from "firebase/firestore";
 
 const categories = ['Semua', 'Roti', 'Kue', 'Pastri'];
 
 type SortOption = 'populer' | 'harga-terendah' | 'harga-tertinggi' | 'nama-az' | 'nama-za';
 
 export default function ProductsPage() {
+  const [allProducts, setAllProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState('Semua');
   const [searchTerm, setSearchTerm] = useState('');
   const [sortOption, setSortOption] = useState<SortOption>('populer');
   const [tempCategory, setTempCategory] = useState(activeCategory);
   const [tempSortOption, setTempSortOption] = useState(sortOption);
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      setLoading(true);
+      const productsCollection = collection(db, 'products');
+      const q = query(productsCollection, firestoreOrderBy("name"));
+      const productSnapshot = await getDocs(q);
+      const productList = productSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Product));
+      setAllProducts(productList);
+      setLoading(false);
+    };
+    fetchProducts();
+  }, []);
 
   const applyFilters = () => {
     setActiveCategory(tempCategory);
@@ -59,7 +61,7 @@ export default function ProductsPage() {
           return a.name.localeCompare(b.name);
         case 'nama-za':
           return b.name.localeCompare(a.name);
-        default: // 'populer'
+        default: // 'populer' - assuming default order is popularity
           return 0; 
       }
     });
@@ -80,8 +82,16 @@ export default function ProductsPage() {
      if (sortOption.startsWith('nama')) {
         return 'Diurutkan berdasarkan Nama';
     }
-    return 'Produk Populer';
+    return 'Semua Produk';
   };
+  
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-[calc(100vh-15rem)]">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="container mx-auto px-4 py-8">

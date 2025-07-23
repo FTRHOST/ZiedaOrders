@@ -4,7 +4,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { MoreHorizontal, PlusCircle } from "lucide-react";
+import { MoreHorizontal, PlusCircle, Loader2 } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,30 +13,45 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import Image from "next/image";
+import { useEffect, useState } from "react";
+import { db } from "@/lib/firebase";
+import { collection, onSnapshot, query, orderBy } from "firebase/firestore";
 
-// Dummy data, replace with Firestore data
-const packages = [
-  {
-    id: 'pkg-1',
-    title: "Paket Ulang Tahun",
-    price: "Mulai dari Rp 500.000",
-    image: "https://placehold.co/600x400.png",
-  },
-  {
-    id: 'pkg-2',
-    title: "Hampers Lebaran",
-    price: "Mulai dari Rp 350.000",
-    image: "https://placehold.co/600x400.png",
-  },
-  {
-    id: 'pkg-3',
-    title: "Paket Rapat Kantor",
-    price: "Mulai dari Rp 250.000",
-    image: "https://placehold.co/600x400.png",
-  },
-];
+interface Package {
+  id: string;
+  title: string;
+  price: string;
+  image: string;
+}
 
 export default function AdminPackagesPage() {
+  const [packages, setPackages] = useState<Package[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const packagesCollection = collection(db, 'packages');
+    const q = query(packagesCollection, orderBy("title"));
+
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+      const packagesData = querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      } as Package));
+      setPackages(packagesData);
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-[calc(100vh-8rem)]">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col">
         <header className="flex items-center justify-between py-6">
@@ -71,7 +86,7 @@ export default function AdminPackagesPage() {
                                         alt={pkg.title}
                                         className="aspect-square rounded-md object-cover"
                                         height="64"
-                                        src={pkg.image}
+                                        src={pkg.image || "https://placehold.co/64x64.png"}
                                         width="64"
                                     />
                                 </TableCell>

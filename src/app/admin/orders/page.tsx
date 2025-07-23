@@ -4,7 +4,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { MoreHorizontal, File } from "lucide-react";
+import { MoreHorizontal, File, Loader2 } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,14 +13,17 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Badge } from "@/components/ui/badge";
+import { useEffect, useState } from "react";
+import { db } from "@/lib/firebase";
+import { collectionGroup, getDocs, query, orderBy, Timestamp } from "firebase/firestore";
 
-// Dummy data, replace with Firestore data
-const orders = [
-    { id: 'ORD-12345', customer: 'Ahmad', date: '2024-07-28', total: 250000, status: 'Selesai' },
-    { id: 'ORD-12346', customer: 'Bunga Citra', date: '2024-07-28', total: 150000, status: 'Diproses' },
-    { id: 'ORD-12347', customer: 'Charles', date: '2024-07-27', total: 450000, status: 'Dikirim' },
-    { id: 'ORD-12348', customer: 'Dewi', date: '2024-07-26', total: 85000, status: 'Dibatalkan' },
-];
+interface Order {
+    id: string;
+    customerName: string;
+    date: Timestamp;
+    total: number;
+    status: string;
+}
 
 const getStatusVariant = (status: string) => {
     switch (status) {
@@ -37,6 +40,40 @@ const getStatusColor = (status: string) => {
 
 
 export default function AdminOrdersPage() {
+    const [orders, setOrders] = useState<Order[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchOrders = async () => {
+            setLoading(true);
+            const ordersQuery = query(collectionGroup(db, 'orders'), orderBy('date', 'desc'));
+            const querySnapshot = await getDocs(ordersQuery);
+            const fetchedOrders: Order[] = [];
+            querySnapshot.forEach((doc) => {
+                const data = doc.data();
+                fetchedOrders.push({
+                    id: doc.id,
+                    customerName: data.shippingInfo?.name || 'N/A',
+                    date: data.date,
+                    total: data.total,
+                    status: data.status,
+                });
+            });
+            setOrders(fetchedOrders);
+            setLoading(false);
+        };
+
+        fetchOrders();
+    }, []);
+
+    if (loading) {
+        return (
+            <div className="flex justify-center items-center h-[calc(100vh-8rem)]">
+                <Loader2 className="h-12 w-12 animate-spin text-primary" />
+            </div>
+        );
+    }
+
   return (
     <div className="flex flex-col">
         <header className="flex items-center justify-between py-6">
@@ -67,9 +104,9 @@ export default function AdminOrdersPage() {
                     <TableBody>
                         {orders.map((order) => (
                             <TableRow key={order.id}>
-                                <TableCell className="font-medium">{order.id}</TableCell>
-                                <TableCell>{order.customer}</TableCell>
-                                <TableCell className="hidden md:table-cell">{order.date}</TableCell>
+                                <TableCell className="font-medium">{order.id.substring(0,12)}...</TableCell>
+                                <TableCell>{order.customerName}</TableCell>
+                                <TableCell className="hidden md:table-cell">{order.date.toDate().toLocaleDateString('id-ID')}</TableCell>
                                 <TableCell>Rp{order.total.toLocaleString('id-ID')}</TableCell>
                                 <TableCell>
                                     <Badge variant={getStatusVariant(order.status)} className={getStatusColor(order.status)}>{order.status}</Badge>

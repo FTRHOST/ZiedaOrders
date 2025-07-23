@@ -3,7 +3,8 @@
 
 import { createContext, useState, useEffect, ReactNode } from "react";
 import { User, onAuthStateChanged, signOut as firebaseSignOut, GoogleAuthProvider, FacebookAuthProvider, signInWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import { auth, db } from "@/lib/firebase";
+import { doc, getDoc, setDoc } from "firebase/firestore";
 
 interface AuthContextType {
   user: User | null;
@@ -17,13 +18,43 @@ interface AuthContextType {
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const createUserProfileDocument = async (user: User, additionalData: object = {}) => {
+    if (!user) return;
+    const userRef = doc(db, 'users', user.uid);
+    const snapshot = await getDoc(userRef);
+
+    if (!snapshot.exists()) {
+        const { displayName, email, photoURL } = user;
+        const createdAt = new Date();
+        try {
+            await setDoc(userRef, {
+                displayName,
+                email,
+                photoURL,
+                createdAt,
+                ...additionalData,
+            });
+        } catch (error) {
+            console.error("Error creating user document", error);
+        }
+    }
+    return userRef;
+};
+
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user);
+    const unsubscribe = onAuthStateChanged(auth, async (userAuth) => {
+      if (userAuth) {
+        await createUserProfileDocument(userAuth);
+        const userDocRef = doc(db, 'users', userAuth.uid);
+        const userDoc = await getDoc(userDocRef);
+        setUser({ ...userAuth, ...userDoc.data() });
+      } else {
+        setUser(null);
+      }
       setLoading(false);
     });
 
@@ -33,7 +64,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const signInWithGoogle = async () => {
     const provider = new GoogleAuthProvider();
     try {
-      await signInWithPopup(auth, provider);
+      const { user } = await signInWithPopup(auth, provider);
+      await createUserProfileDocument(user);
     } catch (error) {
       console.error("Error signing in with Google:", error);
       throw error;
@@ -43,7 +75,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const signInWithFacebook = async () => {
     const provider = new FacebookAuthProvider();
     try {
-      await signInWithPopup(auth, provider);
+      const { user } = await signInWithPopup(auth, provider);
+       await createUserProfileDocument(user);
     } catch (error) {
       console.error("Error signing in with Facebook:", error);
       throw error;
@@ -52,12 +85,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const signUpWithEmail = async (name: string, email: string, password: string) => {
     try {
-        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-        if (userCredential.user) {
-            await updateProfile(userCredential.user, { displayName: name });
-            // Refresh the user state to get the updated profile
-            setUser({ ...userCredential.user, displayName: name });
-        }
+        const { user } = await createUserWithEmailAndPassword(auth, email, password);
+        await updateProfile(user, { displayName: name });
+        await createUserProfileDocument(user, { displayName: name });
+         // Re-fetch user to get merged data
+        const userDocRef = doc(db, 'users', user.uid);
+        const userDoc = await getDoc(userDocRef);
+        setUser({ ...user, ...userDoc.data() });
     } catch (error) {
         console.error("Error signing up with email:", error);
         throw error;
