@@ -246,7 +246,7 @@ export default function ProfilePage() {
                 Hubungi tim kami jika Anda memiliki pertanyaan.
               </p>
               <Button asChild className="w-full">
-                <Link href="#">Hubungi Customer Service</Link>
+                <Link href="/contact">Hubungi Customer Service</Link>
               </Button>
             </CardContent>
           </Card>
@@ -255,4 +255,3 @@ export default function ProfilePage() {
     </div>
   );
 }
-

@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import { CakeSlice, ShoppingCart, Home, History, Compass, LogOut, LogIn, User } from "lucide-react";
+import { CakeSlice, ShoppingCart, Home, History, Compass, LogOut, LogIn, User, Gift, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useCart } from "@/hooks/use-cart";
@@ -27,8 +27,15 @@ export function Header() {
   const navLinks = [
     { href: "/", label: "Beranda", icon: Home },
     { href: "/products", label: "Katalog", icon: Compass },
+    { href: "/packages", label: "Paket", icon: Gift },
+    { href: "/promos", label: "Promo", icon: Tag },
     { href: "/orders", label: "Pesanan", icon: History },
   ];
+
+  const isNavLinkActive = (href: string) => {
+    if (href === "/") return pathname === "/";
+    return pathname.startsWith(href);
+  };
 
   return (
     <>
@@ -46,7 +53,7 @@ export function Header() {
                 href={link.href}
                 className={cn(
                   "font-medium transition-colors hover:text-primary",
-                  pathname === link.href ? "text-primary" : "text-muted-foreground"
+                  isNavLinkActive(link.href) ? "text-primary" : "text-muted-foreground"
                 )}
               >
                 {link.label}
@@ -108,39 +115,22 @@ export function Header() {
       
       {/* Mobile Bottom Nav */}
       <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-card border-t border-border/40 p-2">
-        <div className="grid h-full max-w-lg grid-cols-4 mx-auto">
+        <div className="grid h-full max-w-lg grid-cols-5 mx-auto">
             {navLinks.map((link) => (
               <Link key={link.href} href={link.href} className={cn(
-                  "inline-flex flex-col items-center justify-center font-medium px-5 hover:bg-muted rounded-lg group",
-                   (pathname === link.href || (link.href === "/products" && pathname.startsWith("/products"))) ? "text-primary" : "text-foreground"
+                  "inline-flex flex-col items-center justify-center font-medium px-2 hover:bg-muted rounded-lg group text-center",
+                   isNavLinkActive(link.href) ? "text-primary" : "text-foreground"
               )}>
                   <link.icon className={cn(
                       "w-6 h-6 mb-1",
                       "group-hover:text-primary transition-colors",
-                      (pathname === link.href || (link.href === "/products" && pathname.startsWith("/products"))) ? "text-primary" : "text-foreground"
+                      isNavLinkActive(link.href) ? "text-primary" : "text-foreground"
                   )} />
                   <span className="text-xs">{link.label}</span>
               </Link>
             ))}
-             <Link href="/cart" className={cn(
-                  "inline-flex flex-col items-center justify-center font-medium px-5 hover:bg-muted rounded-lg group relative",
-                   pathname === "/cart" ? "text-primary" : "text-foreground"
-              )}>
-                  <ShoppingCart className={cn(
-                      "w-6 h-6 mb-1",
-                      "group-hover:text-primary transition-colors",
-                      pathname === "/cart" ? "text-primary" : "text-foreground"
-                  )} />
-                  <span className="text-xs">Keranjang</span>
-                   {cartCount > 0 && (
-                      <Badge className="absolute top-0 right-3 h-5 w-5 justify-center rounded-full p-0 text-xs">
-                        {cartCount}
-                      </Badge>
-                    )}
-              </Link>
         </div>
       </nav>
     </>
   );
 }
-
