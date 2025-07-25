@@ -28,6 +28,10 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "ipbshop.ipb.ac.id",
+      },
+      {
+        protocol: "https",
+        hostname: "panel.sriboga-flourmill.com",
       }
     ],
   },
