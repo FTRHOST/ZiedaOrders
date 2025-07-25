@@ -23,13 +23,13 @@ const AdminSidebarNav = ({ isSheet = false }: { isSheet?: boolean }) => {
         { href: "/admin/products", label: "Produk", icon: Package },
         { href: "/admin/orders", label: "Pesanan", icon: ShoppingCart },
         { href: "/admin/packages", label: "Paket", icon: User },
+        { href: "/admin/homepage", label: "Pengaturan Beranda", icon: Settings },
         // Add other links here in the future
         // { href: "/admin/testimonials", label: "Testimoni", icon: Star },
         // { href: "/admin/promos", label: "Promo", icon: Percent },
         // { href: "/admin/stores", label: "Toko", icon: MapPin },
         // { href: "/admin/reservations", label: "Reservasi", icon: Calendar },
         // { href: "/admin/messages", label: "Pesan", icon: MessageSquare },
-        // { href: "/admin/settings", label: "Pengaturan", icon: Settings },
     ];
 
     const handleSignOut = async () => {
@@ -130,7 +130,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                         </SheetTrigger>
                         <SheetContent side="left" className="flex flex-col p-0">
                              <SheetHeader>
-                                <SheetTitle className="sr-only">Menu Navigasi</SheetTitle>
+                                <SheetTitle>Menu Navigasi</SheetTitle>
                             </SheetHeader>
                             <AdminSidebarNav isSheet={true} />
                         </SheetContent>
